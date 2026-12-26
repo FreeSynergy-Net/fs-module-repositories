@@ -152,14 +152,19 @@ impl Address {
     }
 }
 
+fn is_separator(c: char) -> bool {
+    c == '/' || c == '\\'
+}
+
 fn check_local_path(text: &str) -> Result<(), AddressRefused> {
     let bytes = text.as_bytes();
     let drive = bytes.len() >= 3
         && bytes[0].is_ascii_alphabetic()
         && bytes[1] == b':'
         && (bytes[2] == b'\\' || bytes[2] == b'/');
-    // a double separator at the start is a UNC or device path (SMB with the person's credentials, `\\?\`, `\\.\`), never a local place
-    if text.starts_with("\\\\") || text.starts_with("//") {
+    // two separators at the start, in any mix (`//`, `\\\\`, `/\\`, `\\/`), are a UNC or device path (SMB with the person's credentials, `\\?\`, `\\.\`), never a local place
+    let mut lead = text.chars().take(2);
+    if lead.next().is_some_and(is_separator) && lead.next().is_some_and(is_separator) {
         return Err(AddressRefused::NetworkPath);
     }
     if !(text.starts_with('/') || drive) {
