@@ -68,12 +68,12 @@ pub(crate) fn check_internet(text: &str) -> Result<(HostClass, Scheme), AddressR
     if !(literal || name_ok) || host.starts_with('.') {
         return Err(AddressRefused::Host);
     }
-    let last = host
-        .strip_suffix('.')
-        .unwrap_or(host)
-        .rsplit('.')
-        .next()
-        .unwrap_or("");
+    // an empty label is refused anywhere but as the one trailing dot (`a..b`, `127.0.0.1..` would be read by the classes as other names)
+    let bare = host.strip_suffix('.').unwrap_or(host);
+    if !literal && bare.split('.').any(str::is_empty) {
+        return Err(AddressRefused::Host);
+    }
+    let last = bare.rsplit('.').next().unwrap_or("");
     if !literal && last.bytes().next().is_some_and(|b| b.is_ascii_digit()) {
         return Err(AddressRefused::Host);
     }

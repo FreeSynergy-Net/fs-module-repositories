@@ -107,6 +107,14 @@ fn a_host_that_is_no_ip_literal_but_ends_in_a_number_is_refused_because_resolver
             "{host}"
         );
     }
+    // an empty label is refused anywhere but as one trailing dot
+    for host in ["a..b", "127.0.0.1..", "example.org..", "..", "a...b"] {
+        assert_eq!(
+            internet(&format!("https://{host}/x")),
+            Err("address-host"),
+            "{host}"
+        );
+    }
     // a name whose LAST label is a word stays a name, a canonical dotted quad stays an address
     assert!(internet("https://1.example.org/x").is_ok());
     assert!(internet("https://example.org./x").is_ok());
