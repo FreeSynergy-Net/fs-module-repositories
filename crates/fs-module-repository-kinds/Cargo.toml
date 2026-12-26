@@ -1,0 +1,18 @@
+[package]
+name = "fs-module-repository-kinds"
+description = "FreeSynergy repository kinds: the closed address type (local path or internet address), the kind entry as data and the registry of kinds, with the trust rule for entries that widen trust"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+authors = ["FreeSynergy <support@freesynergy.net>"]
+repository = "https://github.com/FreeSynergy-Net/fs-module-repository"
+readme = "README.md"
+publish = ["freesynergy"]
+include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE-*"]
+
+[dependencies]
+fs-core-registry = { version = "0.1.0", registry = "freesynergy" }
+
+[lints.rust]
+unsafe_code = "forbid"

@@ -1,0 +1,98 @@
+//! The check of an internet address.
+//!
+//! Pattern: Specification as functions - scheme, user part, host, port, each its own rule. The host is a name or an IP literal; a host
+//! that is NOT a canonical IP literal but whose last label starts with a digit is refused (the WHATWG "ends in a number" rule): the
+//! system resolvers read `127.1`, `0x7f.1`, `0177.0.0.1`, `2130706433` and `127.0.0.1.` as 127.0.0.1, and no top-level name starts
+//! with a digit. A zone id (`%`) is refused (it is not a name character and the standard parser takes no zone).
+
+use crate::address::AddressRefused;
+use crate::host::HostClass;
+
+/// The schemes an internet address may have (closed).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Scheme {
+    /// `https`.
+    Https,
+    /// `ssh`: uses the person's keys and agent, so a kind that takes it widens trust.
+    Ssh,
+}
+
+impl Scheme {
+    /// The word in an address and in data.
+    #[must_use]
+    pub const fn word(self) -> &'static str {
+        match self {
+            Self::Https => "https",
+            Self::Ssh => "ssh",
+        }
+    }
+
+    /// The scheme of a word (any case), or `None`.
+    #[must_use]
+    pub fn from_word(word: &str) -> Option<Self> {
+        [Self::Https, Self::Ssh]
+            .into_iter()
+            .find(|s| s.word().eq_ignore_ascii_case(word))
+    }
+}
+
+pub(crate) fn check_internet(text: &str) -> Result<(HostClass, Scheme), AddressRefused> {
+    let (scheme, rest) = text.split_once("://").ok_or(AddressRefused::Scheme)?;
+    let scheme = Scheme::from_word(scheme).ok_or(AddressRefused::Scheme)?;
+    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let authority = &rest[..end];
+    let (user, hostport) = match authority.rsplit_once('@') {
+        Some((user, hostport)) => (Some(user), hostport),
+        None => (None, authority),
+    };
+    if let Some(user) = user {
+        // a password is a credential; `https` has no user part at all; `ssh` may name a user (`git@host`) and nothing more
+        if scheme == Scheme::Https || user.is_empty() || user.contains(':') || user.contains('@') {
+            return Err(AddressRefused::Credentials);
+        }
+    }
+    let (host, port) = split_host_port(hostport)?;
+    if let Some(port) = port {
+        if port.is_empty() || port.len() > 5 || !port.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(AddressRefused::Port);
+        }
+        if port.parse::<u32>().map_or(true, |p| p > 65535) {
+            return Err(AddressRefused::Port);
+        }
+    }
+    let literal = host.parse::<std::net::IpAddr>().is_ok();
+    let name_ok = !host.is_empty()
+        && host
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'.' || b == b'_');
+    if !(literal || name_ok) || host.starts_with('.') {
+        return Err(AddressRefused::Host);
+    }
+    let last = host
+        .strip_suffix('.')
+        .unwrap_or(host)
+        .rsplit('.')
+        .next()
+        .unwrap_or("");
+    if !literal && last.bytes().next().is_some_and(|b| b.is_ascii_digit()) {
+        return Err(AddressRefused::Host);
+    }
+    Ok((HostClass::of(host), scheme))
+}
+
+fn split_host_port(hostport: &str) -> Result<(&str, Option<&str>), AddressRefused> {
+    if let Some(rest) = hostport.strip_prefix('[') {
+        let (host, after) = rest.split_once(']').ok_or(AddressRefused::Host)?;
+        return match after {
+            "" => Ok((host, None)),
+            _ => after
+                .strip_prefix(':')
+                .map(|port| (host, Some(port)))
+                .ok_or(AddressRefused::Host),
+        };
+    }
+    match hostport.rsplit_once(':') {
+        Some((host, port)) => Ok((host, Some(port))),
+        None => Ok((hostport, None)),
+    }
+}
