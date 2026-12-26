@@ -43,7 +43,8 @@ impl ReadRefused {
     }
 }
 
-/// The seconds after which a running read counts as lost (the process ended or hangs) and another may begin.
+/// The seconds after which a running read counts as lost (the process ended or hangs) and another may begin. It is the UPPER BOUND of
+/// one read: the time bound of the `Fetch` adapter and of the whole flow stays below it.
 pub const READ_TIMEOUT: i64 = 600;
 
 /// What the last read of a source was.
