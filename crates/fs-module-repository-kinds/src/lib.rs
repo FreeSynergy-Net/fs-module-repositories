@@ -14,6 +14,7 @@
 
 mod address;
 mod entry;
+mod file;
 mod host;
 mod internet;
 mod kinds;
@@ -21,6 +22,7 @@ mod standard;
 
 pub use address::{Address, AddressRefused, AddressType};
 pub use entry::{EntryRefused, GENERAL, KindEntry, Provenance, Refresh, Trust};
+pub use file::{FileRefused, parse_entries};
 pub use host::HostClass;
 pub use internet::Scheme;
 pub use kinds::{AdmitRefused, KindRefused, KindRegistry};

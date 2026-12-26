@@ -8,6 +8,7 @@ What a repository KIND is, as data, and the one registry of kinds (user decision
 4. `KindRegistry`: one instance of the `fs-core-registry` pattern with the general entry (any `https` address) always there. An entry that WIDENS trust (local server, writable, no signature needed, any local path, `ssh`) comes only from a signed package of ours or a source the person accepted. `admit` is the one place that decides whether an address may be stored for a kind.
 
 5. `standard_entries` and `KindRegistry::with_standard`: the kinds we already know as data: `catalog` (https, read only, signed, daily; widens nothing), `disk` (a local path, a written tree) and `git` (local path, https or ssh, a written tree); the last two widen trust, so they come from a signed package of ours.
+6. `parse_entries`: the FILE FORM of entries (TOML, one `[[kind]]` table each, kebab-case keys, unknown keys and words refuse the whole file; no provenance in the file): a signed package of ours carries entries in this form. See the module doc of `src/file.rs` for the keys.
 
 Not here: the object host and its records, the vault, the connection layer. Named limit: the host check reads the literal; the connection layer must check the resolved address too.
 
