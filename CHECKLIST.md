@@ -15,3 +15,4 @@
 - [ ] 26.12. `fs-module-repository-signed`: `Moment` is a local stand-in; it becomes the time type of `fs-core-time` once that crate carries one (the format returns its times in that type).
 - [ ] 26.12. The reference source ships WITH a floor (the serial and digest of a known catalog), so the first read of a fresh install is not trust on first use.
 - [ ] 26.12. The `Keep` adapter (the host store) moves a floor only through `Floors::advance` and writes the catalog, the floor and the state in one unit; a persisted `Reading` found at start goes through `ReadState::recover`.
+- [ ] 26.12. Store adapter of the signed read: 1. the retired source names are persisted with the stored `SourceList` (a restart that forgets them reopens the reuse of a name); 2. a timed-out read that finishes late must not overwrite the state of a newer read: `set_state` compares the `since` of the running state; 3. the `Fetch` adapter's time bound stays below `READ_TIMEOUT` (600 s).

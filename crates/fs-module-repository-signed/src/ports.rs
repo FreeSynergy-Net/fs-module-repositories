@@ -35,8 +35,8 @@ pub trait Fetch {
 
 /// Verifies a detached signature with the pinned keys of a source.
 pub trait Trust {
-    /// Verifies `signature` over `bytes` for `source` and answers the SHA-256 digest of exactly those bytes (the verify side computes it:
-    /// the format is never asked for the digest).
+    /// Verifies `signature` over `bytes` for `source` and answers the SHA-256 digest of EXACTLY the bytes that were verified (the verify
+    /// side computes it from the same buffer it checked, never from a second read; the format is never asked for the digest).
     ///
     /// # Errors
     /// [`Failed`] for no signature, a bad signature or a key that is not pinned for the source.
