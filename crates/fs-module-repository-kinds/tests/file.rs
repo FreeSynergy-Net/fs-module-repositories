@@ -37,10 +37,10 @@ fn a_file_of_entries_becomes_entries_with_the_defaults_of_the_narrow_entry() {
     assert!(first.allows(AddressType::InternetAddress) && !first.allows(AddressType::LocalPath));
     assert!(first.allows_scheme(Scheme::Https) && !first.allows_scheme(Scheme::Ssh));
     assert_eq!(first.format(), Some("holiday-list"));
-    assert_eq!(first.refresh, Refresh::Every(604_800));
-    assert!(!first.tree && !first.trust.writable && !first.trust.local_server_allowed);
-    assert!(!first.trust.signature_required && first.widens_trust());
-    assert_eq!(entries[1].refresh, Refresh::Manual);
+    assert_eq!(first.refresh(), Refresh::Every(604_800));
+    assert!(!first.tree() && !first.trust().writable && !first.trust().local_server_allowed);
+    assert!(!first.trust().signature_required && first.widens_trust());
+    assert_eq!(entries[1].refresh(), Refresh::Manual);
 }
 
 #[test]
@@ -60,10 +60,10 @@ signature-required = true
     let entry = parse_entries(all).expect("file").remove(0);
     assert!(entry.allows(AddressType::LocalPath) && entry.allows_scheme(Scheme::Ssh));
     assert!(
-        entry.tree
-            && entry.trust.writable
-            && entry.trust.local_server_allowed
-            && entry.trust.signature_required
+        entry.tree()
+            && entry.trust().writable
+            && entry.trust().local_server_allowed
+            && entry.trust().signature_required
     );
     assert_eq!(parse_entries("").expect("empty"), []);
 }

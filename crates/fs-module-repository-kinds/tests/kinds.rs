@@ -4,7 +4,7 @@
 
 use fs_module_repository_kinds::{
     AddressType, AdmitRefused, EntryRefused, GENERAL, KindEntry, KindRefused, KindRegistry,
-    Provenance, Refresh, Scheme,
+    Provenance, Refresh, Scheme, Trust,
 };
 
 fn git() -> KindEntry {
@@ -50,12 +50,21 @@ fn a_domain_may_add_a_narrow_entry_but_never_shadow_one() {
 
 #[test]
 fn an_entry_that_widens_trust_comes_only_from_a_trusted_contributor() {
-    let mut local_server = git();
-    local_server.trust.local_server_allowed = true;
-    let mut writable = KindEntry::new("webdav", &AddressType::ALL, Some("webdav")).expect("entry");
-    writable.trust.writable = true;
-    let mut unsigned = KindEntry::new("feed", &AddressType::ALL, Some("feed")).expect("entry");
-    unsigned.trust.signature_required = false;
+    let local_server = git();
+    let local_server = local_server.with_trust(Trust {
+        local_server_allowed: true,
+        ..Trust::NARROW
+    });
+    let writable = KindEntry::new("webdav", &AddressType::ALL, Some("webdav")).expect("entry");
+    let writable = writable.with_trust(Trust {
+        writable: true,
+        ..Trust::NARROW
+    });
+    let unsigned = KindEntry::new("feed", &AddressType::ALL, Some("feed")).expect("entry");
+    let unsigned = unsigned.with_trust(Trust {
+        signature_required: false,
+        ..Trust::NARROW
+    });
     for (entry, name) in [
         (local_server, "git"),
         (writable, "webdav"),
@@ -99,7 +108,7 @@ fn an_entry_is_checked_when_it_is_built() {
         Err(EntryRefused::Refresh)
     );
     assert_eq!(
-        git().with_refresh(Refresh::Every(60)).map(|e| e.refresh),
+        git().with_refresh(Refresh::Every(60)).map(|e| e.refresh()),
         Ok(Refresh::Every(60))
     );
 }
@@ -142,8 +151,11 @@ fn an_address_is_admitted_by_the_type_of_the_kind_and_its_own_rule() {
 #[test]
 fn an_internet_address_at_a_local_place_needs_a_kind_that_allows_a_local_server() {
     let mut kinds = KindRegistry::new();
-    let mut selfhosted = git();
-    selfhosted.trust.local_server_allowed = true;
+    let selfhosted = git();
+    let selfhosted = selfhosted.with_trust(Trust {
+        local_server_allowed: true,
+        ..Trust::NARROW
+    });
     kinds.contribute(selfhosted, Provenance::Ours).expect("git");
     for text in [
         "https://127.0.0.1/x",

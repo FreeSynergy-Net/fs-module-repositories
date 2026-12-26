@@ -33,6 +33,17 @@ fn a_local_path_is_absolute_and_has_no_parent_segment_or_control_character() {
     assert!(local("/srv/data/repo").is_ok());
     assert!(local("C:\\Users\\me\\repo").is_ok());
     assert_eq!(local("repo/data"), Err("address-not-absolute"));
+    // UNC and device paths are network or device places, not local ones
+    for path in [
+        "\\\\host\\share\\x",
+        "//host/share/x",
+        "\\\\?\\C:\\x",
+        "\\\\.\\pipe\\x",
+        "//",
+        "\\\\",
+    ] {
+        assert_eq!(local(path), Err("address-network-path"), "{path}");
+    }
     assert_eq!(local("/srv/../etc"), Err("address-parent-segment"));
     assert_eq!(local("C:\\a\\..\\b"), Err("address-parent-segment"));
     assert_eq!(local("/srv/a\0b"), Err("address-bad-character"));

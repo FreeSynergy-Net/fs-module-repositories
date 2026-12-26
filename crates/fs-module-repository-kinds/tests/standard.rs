@@ -30,7 +30,7 @@ fn the_catalog_takes_an_https_address_only_and_widens_nothing() {
     let kinds = KindRegistry::with_standard().expect("registry");
     let catalog = kinds.get("catalog").expect("catalog");
     assert!(!catalog.widens_trust());
-    assert!(!catalog.tree && !catalog.trust.writable && catalog.trust.signature_required);
+    assert!(!catalog.tree() && !catalog.trust().writable && catalog.trust().signature_required);
     assert_eq!(catalog.format(), Some("package-catalog"));
     assert_eq!(
         code(kinds.admit(
@@ -74,7 +74,7 @@ fn the_catalog_takes_an_https_address_only_and_widens_nothing() {
 fn the_disk_takes_a_local_path_only_and_is_a_written_tree() {
     let kinds = KindRegistry::with_standard().expect("registry");
     let disk = kinds.get("disk").expect("disk");
-    assert!(disk.tree && disk.trust.writable && disk.widens_trust());
+    assert!(disk.tree() && disk.trust().writable && disk.widens_trust());
     assert_eq!(disk.format(), Some("tree"));
     assert_eq!(
         code(kinds.admit("disk", AddressType::LocalPath, "/srv/files")),
@@ -103,7 +103,10 @@ fn the_git_takes_a_local_path_https_or_ssh_and_never_a_local_server_address() {
     let kinds = KindRegistry::with_standard().expect("registry");
     let git = kinds.get("git").expect("git");
     assert!(
-        git.tree && git.trust.writable && git.widens_trust() && !git.trust.local_server_allowed
+        git.tree()
+            && git.trust().writable
+            && git.widens_trust()
+            && !git.trust().local_server_allowed
     );
     assert_eq!(
         code(kinds.admit("git", AddressType::LocalPath, "/srv/repos/x.git")),

@@ -162,7 +162,7 @@ impl KindRegistry {
             return Err(AdmitRefused::SchemeNotAllowed);
         }
         if address.host_class().is_some_and(crate::HostClass::is_local)
-            && !entry.trust.local_server_allowed
+            && !entry.trust().local_server_allowed
         {
             return Err(AdmitRefused::LocalPlace);
         }

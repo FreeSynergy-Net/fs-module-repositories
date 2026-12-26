@@ -99,19 +99,22 @@ impl Trust {
     }
 }
 
-/// One repository kind.
+/// One repository kind. The fields are private: the refresh bound and the trust values change only through the checked builders.
+///
+/// ```compile_fail,E0616
+/// use fs_module_repository_kinds::{AddressType, KindEntry, Refresh};
+/// let mut entry = KindEntry::new("x", &[AddressType::InternetAddress], None).unwrap();
+/// entry.refresh = Refresh::Every(1);
+/// ```
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KindEntry {
     name: String,
     address_types: BTreeSet<AddressType>,
     schemes: BTreeSet<Scheme>,
     format: Option<String>,
-    /// Whether the content is a tree (one root directory).
-    pub tree: bool,
-    /// The default refresh.
-    pub refresh: Refresh,
-    /// What the kind may do beyond the narrow default.
-    pub trust: Trust,
+    tree: bool,
+    refresh: Refresh,
+    trust: Trust,
 }
 
 fn spelled(text: &str) -> bool {
@@ -181,6 +184,38 @@ impl KindEntry {
         }
         self.refresh = refresh;
         Ok(self)
+    }
+
+    /// Whether the content is a tree (one root directory).
+    #[must_use]
+    pub fn with_tree(mut self, tree: bool) -> Self {
+        self.tree = tree;
+        self
+    }
+
+    /// What the kind may do beyond the narrow default.
+    #[must_use]
+    pub fn with_trust(mut self, trust: Trust) -> Self {
+        self.trust = trust;
+        self
+    }
+
+    /// Whether the content is a tree (one root directory).
+    #[must_use]
+    pub const fn tree(&self) -> bool {
+        self.tree
+    }
+
+    /// The default refresh.
+    #[must_use]
+    pub const fn refresh(&self) -> Refresh {
+        self.refresh
+    }
+
+    /// What the kind may do beyond the narrow default.
+    #[must_use]
+    pub const fn trust(&self) -> Trust {
+        self.trust
     }
 
     /// The name (the key in the registry).

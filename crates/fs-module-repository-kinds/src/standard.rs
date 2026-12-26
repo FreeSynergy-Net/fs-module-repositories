@@ -12,9 +12,15 @@
 //!   ours only. A self-hosted git at a local place is a further entry that allows a local server (a card, not a default).
 
 use crate::address::AddressType;
-use crate::entry::{KindEntry, Provenance, Refresh};
+use crate::entry::{KindEntry, Provenance, Refresh, Trust};
 use crate::internet::Scheme;
 use crate::kinds::{KindRefused, KindRegistry};
+
+/// What `disk` and `git` add to the narrow default: the person writes to them.
+const WRITABLE: Trust = Trust {
+    writable: true,
+    ..Trust::NARROW
+};
 
 /// The standard entries, in name order.
 ///
@@ -36,20 +42,18 @@ fn catalog() -> KindEntry {
 }
 
 fn disk() -> KindEntry {
-    let mut entry = KindEntry::new("disk", &[AddressType::LocalPath], Some("tree"))
-        .expect("the disk entry is valid");
-    entry.tree = true;
-    entry.trust.writable = true;
-    entry
+    KindEntry::new("disk", &[AddressType::LocalPath], Some("tree"))
+        .expect("the disk entry is valid")
+        .with_tree(true)
+        .with_trust(WRITABLE)
 }
 
 fn git() -> KindEntry {
-    let mut entry = KindEntry::new("git", &AddressType::ALL, Some("git"))
+    KindEntry::new("git", &AddressType::ALL, Some("git"))
         .and_then(|entry| entry.with_schemes(&[Scheme::Https, Scheme::Ssh]))
-        .expect("the git entry is valid");
-    entry.tree = true;
-    entry.trust.writable = true;
-    entry
+        .expect("the git entry is valid")
+        .with_tree(true)
+        .with_trust(WRITABLE)
 }
 
 impl KindRegistry {

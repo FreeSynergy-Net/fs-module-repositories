@@ -54,6 +54,8 @@ pub enum AddressRefused {
     NotAbsolute,
     /// A local path with a `..` segment.
     ParentSegment,
+    /// A local path that is a NETWORK or device path (`\\host\share`, `//host/share`, `\\?\`, `\\.\`): not a place on this machine.
+    NetworkPath,
     /// An internet address whose scheme is not on the list.
     Scheme,
     /// No host, or a host that is no name or address literal.
@@ -74,6 +76,7 @@ impl AddressRefused {
             Self::BadCharacter => "address-bad-character",
             Self::NotAbsolute => "address-not-absolute",
             Self::ParentSegment => "address-parent-segment",
+            Self::NetworkPath => "address-network-path",
             Self::Scheme => "address-scheme",
             Self::Host => "address-host",
             Self::Port => "address-port",
@@ -155,7 +158,11 @@ fn check_local_path(text: &str) -> Result<(), AddressRefused> {
         && bytes[0].is_ascii_alphabetic()
         && bytes[1] == b':'
         && (bytes[2] == b'\\' || bytes[2] == b'/');
-    if !(text.starts_with('/') || text.starts_with("\\\\") || drive) {
+    // a double separator at the start is a UNC or device path (SMB with the person's credentials, `\\?\`, `\\.\`), never a local place
+    if text.starts_with("\\\\") || text.starts_with("//") {
+        return Err(AddressRefused::NetworkPath);
+    }
+    if !(text.starts_with('/') || drive) {
         return Err(AddressRefused::NotAbsolute);
     }
     if text.split(['/', '\\']).any(|segment| segment == "..") {

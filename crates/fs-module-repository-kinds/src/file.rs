@@ -21,7 +21,7 @@
 use serde::Deserialize;
 
 use crate::address::AddressType;
-use crate::entry::{EntryRefused, KindEntry, Refresh};
+use crate::entry::{EntryRefused, KindEntry, Refresh, Trust};
 use crate::internet::Scheme;
 
 /// The most bytes of a file of entries (checked before the text is parsed).
@@ -118,11 +118,11 @@ fn entry(place: usize, row: Row) -> Result<KindEntry, FileRefused> {
         Some(RefreshValue::Seconds(seconds)) => Refresh::Every(seconds),
     };
     built = built.with_refresh(refresh).map_err(named)?;
-    built.tree = row.tree;
-    built.trust.writable = row.writable;
-    built.trust.local_server_allowed = row.local_server_allowed;
-    built.trust.signature_required = row.signature_required.unwrap_or(true);
-    Ok(built)
+    Ok(built.with_tree(row.tree).with_trust(Trust {
+        writable: row.writable,
+        local_server_allowed: row.local_server_allowed,
+        signature_required: row.signature_required.unwrap_or(true),
+    }))
 }
 
 /// The entries of a file, in file order.
