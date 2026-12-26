@@ -1,0 +1,18 @@
+[package]
+name = "fs-module-repository-signed"
+description = "FreeSynergy signed repositories: the rollback floor, the read state, the accepted-source list, the refresh schedule and the one verified read over ports"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+authors = ["FreeSynergy <support@freesynergy.net>"]
+repository = "https://github.com/FreeSynergy-Net/fs-module-repositories"
+readme = "README.md"
+publish = ["freesynergy"]
+include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE-*"]
+
+[dependencies]
+fs-module-repository-kinds = { path = "../fs-module-repository-kinds", version = "0.1.0" }
+
+[lints.rust]
+unsafe_code = "forbid"
