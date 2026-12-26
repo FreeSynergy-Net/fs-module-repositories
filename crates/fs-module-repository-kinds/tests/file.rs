@@ -3,7 +3,8 @@
 //! Pattern: Table of rows - one line per case, the code of the refusal where it refuses.
 
 use fs_module_repository_kinds::{
-    AddressType, KindEntry, KindRegistry, Provenance, Refresh, Scheme, parse_entries,
+    AddressType, EntryRefused, FileRefused, KindEntry, KindRefused, KindRegistry, MAX_BYTES,
+    MAX_KINDS, Provenance, Refresh, Scheme, parse_entries,
 };
 
 fn code(text: &str) -> &'static str {
@@ -113,6 +114,21 @@ fn the_whole_file_is_refused_at_the_first_problem() {
         ),
         "kind-file-entry"
     );
+    assert_eq!(
+        code(&format!("{HOLIDAYS}{HOLIDAYS}")),
+        "kind-file-duplicate"
+    );
+    assert_eq!(
+        parse_entries(&format!("{HOLIDAYS}{HOLIDAYS}")),
+        Err(FileRefused::Duplicate(2))
+    );
+    // the place of a broken entry is given, never its text
+    assert_eq!(
+        parse_entries(&format!(
+            "{HOLIDAYS}\n[[kind]]\nname = \"X Y\"\naddress-types = [\"internet-address\"]\n"
+        )),
+        Err(FileRefused::Entry(2, EntryRefused::Name))
+    );
     // a good entry before a bad one does not get through: nothing is returned
     let mixed =
         format!("{HOLIDAYS}\n[[kind]]\nname = \"BAD\"\naddress-types = [\"internet-address\"]\n");
@@ -135,5 +151,59 @@ fn entries_of_a_file_widen_trust_only_for_a_trusted_contributor() {
     assert_eq!(
         ours.names().collect::<Vec<_>>(),
         ["fetch-source", "general", "holiday-list"]
+    );
+}
+
+#[test]
+fn a_file_over_the_bounds_is_refused_before_it_is_parsed() {
+    assert_eq!(code(&" ".repeat(MAX_BYTES + 1)), "kind-file-too-large");
+    let one = "[[kind]]\nname = \"a\"\naddress-types = [\"internet-address\"]\n";
+    assert_eq!(code(&one.repeat(MAX_KINDS + 1)), "kind-file-too-large");
+    // the inline form cannot get around the bound on the table count
+    let one_inline =
+        |n: usize| format!("{{ name = \"k{n}\", address-types = [\"internet-address\"] }},");
+    let inline = (0..=MAX_KINDS).map(one_inline).collect::<Vec<_>>().concat();
+    assert_eq!(code(&format!("kind = [{inline}]")), "kind-file-too-large");
+    assert!(parse_entries(HOLIDAYS).is_ok());
+}
+
+#[test]
+fn contribute_all_registers_every_entry_or_none() {
+    let entries = parse_entries(HOLIDAYS).expect("file");
+    let narrow =
+        KindEntry::new("narrow", &[AddressType::InternetAddress], Some("x")).expect("entry");
+    // the second entry widens trust and the contributor may not: the first (narrow) one is not left behind
+    let mut kinds = KindRegistry::new();
+    let mixed = vec![narrow.clone(), entries[0].clone()];
+    assert_eq!(
+        kinds.contribute_all(mixed, Provenance::Other),
+        Err(KindRefused::WidensTrust("holiday-list".into()))
+    );
+    assert_eq!(kinds.names().collect::<Vec<_>>(), ["general"]);
+    // a taken name as the second entry leaves nothing either; so does a name twice in the list
+    let mut kinds = KindRegistry::new();
+    kinds
+        .contribute(entries[0].clone(), Provenance::Ours)
+        .expect("first");
+    let clash = vec![narrow.clone(), entries[0].clone()];
+    assert_eq!(
+        kinds.contribute_all(clash, Provenance::Ours),
+        Err(KindRefused::Taken("holiday-list".into()))
+    );
+    assert!(kinds.get("narrow").is_none());
+    let twice = vec![narrow.clone(), narrow.clone()];
+    assert_eq!(
+        kinds.contribute_all(twice, Provenance::Ours),
+        Err(KindRefused::Taken("narrow".into()))
+    );
+    assert!(kinds.get("narrow").is_none());
+    // and all of them go in when every rule holds
+    assert_eq!(
+        kinds.contribute_all(vec![narrow, entries[1].clone()], Provenance::Ours),
+        Ok(())
+    );
+    assert_eq!(
+        kinds.names().collect::<Vec<_>>(),
+        ["fetch-source", "general", "holiday-list", "narrow"]
     );
 }

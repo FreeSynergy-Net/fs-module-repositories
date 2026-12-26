@@ -106,6 +106,33 @@ impl KindRegistry {
             .map_err(|_| KindRefused::Taken(name))
     }
 
+    /// Adds ALL entries of a contributor or none: a name taken (in the registry or twice in the list) and an entry that widens trust from
+    /// a contributor that may not are checked for every entry BEFORE the first one is registered.
+    ///
+    /// # Errors
+    /// [`KindRefused`] for the first entry that breaks a rule; the registry is unchanged.
+    pub fn contribute_all(
+        &mut self,
+        entries: Vec<KindEntry>,
+        from: Provenance,
+    ) -> Result<(), KindRefused> {
+        for (place, entry) in entries.iter().enumerate() {
+            let twice = entries[..place]
+                .iter()
+                .any(|before| before.name() == entry.name());
+            if twice || self.get(entry.name()).is_some() {
+                return Err(KindRefused::Taken(entry.name().to_owned()));
+            }
+            if entry.widens_trust() && !from.may_widen() {
+                return Err(KindRefused::WidensTrust(entry.name().to_owned()));
+            }
+        }
+        for entry in entries {
+            self.contribute(entry, from)?;
+        }
+        Ok(())
+    }
+
     /// The entry of a kind.
     #[must_use]
     pub fn get(&self, name: &str) -> Option<&KindEntry> {

@@ -24,6 +24,11 @@ use crate::address::AddressType;
 use crate::entry::{EntryRefused, KindEntry, Refresh};
 use crate::internet::Scheme;
 
+/// The most bytes of a file of entries (checked before the text is parsed).
+pub const MAX_BYTES: usize = 64 * 1024;
+/// The most entries of a file (checked on the text before the parse and on the parsed table).
+pub const MAX_KINDS: usize = 256;
+
 /// Why a file of entries was refused.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -36,8 +41,12 @@ pub enum FileRefused {
     Scheme,
     /// A refresh that is neither `"manual"` nor a number of seconds.
     RefreshWord,
-    /// An entry broke its own rule (the name of the entry is in the first field).
-    Entry(String, EntryRefused),
+    /// An entry broke its own rule (the first field is the place of the entry in the file, from 0; the text of the file is never echoed).
+    Entry(usize, EntryRefused),
+    /// The text is longer than [`MAX_BYTES`] or holds more than [`MAX_KINDS`] entries.
+    TooLarge,
+    /// Two entries have the same name (the second one's place in the file, from 0).
+    Duplicate(usize),
 }
 
 impl FileRefused {
@@ -50,6 +59,8 @@ impl FileRefused {
             Self::Scheme => "kind-file-scheme",
             Self::RefreshWord => "kind-file-refresh",
             Self::Entry(..) => "kind-file-entry",
+            Self::TooLarge => "kind-file-too-large",
+            Self::Duplicate(_) => "kind-file-duplicate",
         }
     }
 }
@@ -85,13 +96,13 @@ struct Row {
     signature_required: Option<bool>,
 }
 
-fn entry(row: Row) -> Result<KindEntry, FileRefused> {
+fn entry(place: usize, row: Row) -> Result<KindEntry, FileRefused> {
     let types = row
         .address_types
         .iter()
         .map(|word| AddressType::from_word(word).ok_or(FileRefused::AddressType))
         .collect::<Result<Vec<_>, _>>()?;
-    let named = |e| FileRefused::Entry(row.name.clone(), e);
+    let named = |e| FileRefused::Entry(place, e);
     let mut built = KindEntry::new(&row.name, &types, row.format.as_deref()).map_err(named)?;
     if let Some(words) = &row.schemes {
         let schemes = words
@@ -117,8 +128,23 @@ fn entry(row: Row) -> Result<KindEntry, FileRefused> {
 /// The entries of a file, in file order.
 ///
 /// # Errors
-/// [`FileRefused`]: the whole file is refused at the first problem; nothing is returned.
+/// [`FileRefused`]: the whole file is refused at the first problem (too long, bad TOML, unknown key or word, a broken entry, a name
+/// twice); nothing is returned. Hand the entries to `KindRegistry::contribute_all`, which is all or nothing too.
 pub fn parse_entries(text: &str) -> Result<Vec<KindEntry>, FileRefused> {
+    if text.len() > MAX_BYTES || text.matches("[[kind]]").count() > MAX_KINDS {
+        return Err(FileRefused::TooLarge);
+    }
     let file: File = toml::from_str(text).map_err(|_| FileRefused::Syntax)?;
-    file.kind.into_iter().map(entry).collect()
+    if file.kind.len() > MAX_KINDS {
+        return Err(FileRefused::TooLarge);
+    }
+    let mut entries: Vec<KindEntry> = Vec::with_capacity(file.kind.len());
+    for (place, row) in file.kind.into_iter().enumerate() {
+        let built = entry(place, row)?;
+        if entries.iter().any(|seen| seen.name() == built.name()) {
+            return Err(FileRefused::Duplicate(place));
+        }
+        entries.push(built);
+    }
+    Ok(entries)
 }
