@@ -41,6 +41,10 @@ fn a_local_path_is_absolute_and_has_no_parent_segment_or_control_character() {
         "\\\\.\\pipe\\x",
         "//",
         "\\\\",
+        "/\\host\\share",
+        "\\/host\\share",
+        "/\\",
+        "\\/",
     ] {
         assert_eq!(local(path), Err("address-network-path"), "{path}");
     }
