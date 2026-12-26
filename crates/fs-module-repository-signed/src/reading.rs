@@ -62,7 +62,7 @@ where
     }
     let running = keep
         .state(id)
-        .begin()
+        .begin(now)
         .map_err(|_| ReadRefused::NotReadable)?;
     keep.set_state(id, running).map_err(|_| ReadRefused::Keep)?;
     match run(source, now, fetch, trust, parse, keep) {
@@ -95,17 +95,19 @@ where
     if fetched.signature.is_empty() {
         return Err(ReadRefused::Signature);
     }
-    trust
+    // the digest is the verify side's word about exactly the bytes it verified; the format only reads the facts
+    let digest = trust
         .verify(id, &fetched.bytes, &fetched.signature)
         .map_err(|_| ReadRefused::Signature)?;
-    let (catalog, stamp) = parse
+    let (catalog, facts) = parse
         .parse(&fetched.bytes)
         .map_err(|_| ReadRefused::Parse)?;
+    let stamp = Stamp::of(facts, digest);
     let proof: Admitted = keep
         .floors()
         .admit(id, stamp, now)
         .map_err(ReadRefused::Floor)?;
-    let accepted = crate::state::ReadState::Reading
+    let accepted = crate::state::ReadState::Reading(now)
         .accept(stamp.serial)
         .map_err(|_| ReadRefused::Keep)?;
     keep.commit(&proof, catalog.clone(), accepted)

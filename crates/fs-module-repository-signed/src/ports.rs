@@ -8,7 +8,7 @@ use fs_module_repository_kinds::Address;
 
 use crate::floor::Admitted;
 use crate::source::SourceId;
-use crate::stamp::Stamp;
+use crate::stamp::{Digest, Facts};
 use crate::state::ReadState;
 
 /// A port could not do what it was asked (the reason stays with the adapter; the flow only needs to know that it failed).
@@ -35,11 +35,12 @@ pub trait Fetch {
 
 /// Verifies a detached signature with the pinned keys of a source.
 pub trait Trust {
-    /// Whether `signature` verifies `bytes` for `source`.
+    /// Verifies `signature` over `bytes` for `source` and answers the SHA-256 digest of exactly those bytes (the verify side computes it:
+    /// the format is never asked for the digest).
     ///
     /// # Errors
     /// [`Failed`] for no signature, a bad signature or a key that is not pinned for the source.
-    fn verify(&self, source: &SourceId, bytes: &[u8], signature: &[u8]) -> Result<(), Failed>;
+    fn verify(&self, source: &SourceId, bytes: &[u8], signature: &[u8]) -> Result<Digest, Failed>;
 }
 
 /// The format of the catalog.
@@ -47,11 +48,12 @@ pub trait Parse {
     /// What a parsed catalog is (offers and declarations).
     type Catalog;
 
-    /// Reads VERIFIED bytes: the catalog and the facts the floor compares.
+    /// Reads VERIFIED bytes: the catalog and its facts (serial, issue time and a REQUIRED expiry; a format whose expiry is optional uses
+    /// `Facts::from_optional`, which refuses a catalog without one).
     ///
     /// # Errors
     /// [`Failed`] when the bytes are no catalog of the format.
-    fn parse(&self, bytes: &[u8]) -> Result<(Self::Catalog, Stamp), Failed>;
+    fn parse(&self, bytes: &[u8]) -> Result<(Self::Catalog, Facts), Failed>;
 }
 
 /// The store of what a read leaves behind. The floor and the state are written together with the catalog, last.
@@ -68,7 +70,8 @@ pub trait Keep<C> {
     /// [`Failed`] when it cannot be written.
     fn set_state(&mut self, source: &SourceId, state: ReadState) -> Result<(), Failed>;
 
-    /// Keeps the catalog, moves the floor by the proof and sets the state, all or nothing.
+    /// Keeps the catalog, moves the floor by the proof (the adapter MUST use `Floors::advance`, which checks the proof against the floor
+    /// again at the write) and sets the state, all or nothing.
     ///
     /// # Errors
     /// [`Failed`] when it cannot be written; nothing changed.

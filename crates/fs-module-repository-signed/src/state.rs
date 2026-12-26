@@ -1,11 +1,11 @@
 //! The read state of a source: what the last read of it was.
 //!
-//! Pattern: State machine - `NeverRead`, `Reading`, `Accepted`, `Refused`. A read begins from any state but `Reading` (one read at a time
-//! per source); it ends accepted or refused, and only from `Reading`: nothing is accepted that was not read. The state is module data
+//! Pattern: State machine - `NeverRead`, `Reading`, `Accepted`, `Refused`. A read begins from any state but a RECENT `Reading` (one read
+//! at a time per source; a read older than the timeout was lost with its process and is replaced); it ends accepted or refused, and only from `Reading`: nothing is accepted that was not read. The state is module data
 //! next to the floor, never a generic record.
 
 use crate::floor::FloorRefused;
-use crate::stamp::Serial;
+use crate::stamp::{Moment, Serial};
 
 /// Why a read was refused (the first problem of the one flow).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,6 +23,8 @@ pub enum ReadRefused {
     Floor(FloorRefused),
     /// The result could not be kept; nothing changed.
     Keep,
+    /// A read was running when the process ended (found at start, or older than [`READ_TIMEOUT`]).
+    Interrupted,
 }
 
 impl ReadRefused {
@@ -36,17 +38,21 @@ impl ReadRefused {
             Self::Parse => "read-parse",
             Self::Floor(inner) => inner.code(),
             Self::Keep => "read-keep",
+            Self::Interrupted => "read-interrupted",
         }
     }
 }
+
+/// The seconds after which a running read counts as lost (the process ended or hangs) and another may begin.
+pub const READ_TIMEOUT: i64 = 600;
 
 /// What the last read of a source was.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReadState {
     /// Never read.
     NeverRead,
-    /// A read is running.
-    Reading,
+    /// A read is running since this moment.
+    Reading(Moment),
     /// The last read was accepted (the serial it accepted).
     Accepted(Serial),
     /// The last read was refused.
@@ -58,14 +64,24 @@ pub enum ReadState {
 pub struct NotAllowed;
 
 impl ReadState {
-    /// Begins a read.
+    /// Begins a read at `now`. A read that runs for less than [`READ_TIMEOUT`] blocks another one; an older running read is lost
+    /// (the process ended in the middle) and is replaced.
     ///
     /// # Errors
-    /// [`NotAllowed`] while a read is already running.
-    pub const fn begin(self) -> Result<Self, NotAllowed> {
+    /// [`NotAllowed`] while a recent read is running.
+    pub fn begin(self, now: Moment) -> Result<Self, NotAllowed> {
         match self {
-            Self::Reading => Err(NotAllowed),
-            _ => Ok(Self::Reading),
+            Self::Reading(since) if now.0.saturating_sub(since.0) < READ_TIMEOUT => Err(NotAllowed),
+            _ => Ok(Self::Reading(now)),
+        }
+    }
+
+    /// The state found at the start of the process: a read that was running is over, it was interrupted.
+    #[must_use]
+    pub const fn recover(self) -> Self {
+        match self {
+            Self::Reading(_) => Self::Refused(ReadRefused::Interrupted),
+            other => other,
         }
     }
 
@@ -75,7 +91,7 @@ impl ReadState {
     /// [`NotAllowed`] when no read is running.
     pub const fn accept(self, serial: Serial) -> Result<Self, NotAllowed> {
         match self {
-            Self::Reading => Ok(Self::Accepted(serial)),
+            Self::Reading(_) => Ok(Self::Accepted(serial)),
             _ => Err(NotAllowed),
         }
     }
@@ -86,7 +102,7 @@ impl ReadState {
     /// [`NotAllowed`] when no read is running.
     pub const fn refuse(self, why: ReadRefused) -> Result<Self, NotAllowed> {
         match self {
-            Self::Reading => Ok(Self::Refused(why)),
+            Self::Reading(_) => Ok(Self::Refused(why)),
             _ => Err(NotAllowed),
         }
     }

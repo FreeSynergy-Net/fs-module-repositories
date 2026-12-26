@@ -25,6 +25,8 @@ pub enum FloorRefused {
     Expired,
     /// The catalog expires before it was issued.
     BadValidity,
+    /// The catalog was issued after `now` plus the allowed clock skew (a future issue time would make every later catalog backdated).
+    FutureIssue,
 }
 
 impl FloorRefused {
@@ -37,11 +39,28 @@ impl FloorRefused {
             Self::Backdated => "floor-backdated",
             Self::Expired => "floor-expired",
             Self::BadValidity => "floor-bad-validity",
+            Self::FutureIssue => "floor-future-issue",
         }
     }
 }
 
-/// A catalog the floor admits: the only value `advance` takes.
+/// The most seconds a catalog may be issued ahead of the clock.
+pub const CLOCK_SKEW: i64 = 300;
+
+/// A catalog the floor admits: the only value `advance` takes. Only the read flow makes one: no field is public and the method that
+/// makes one is private to the crate, so no caller can push a floor to a serial no real catalog reaches.
+///
+/// ```compile_fail,E0451
+/// fn forge(source: fs_module_repository_signed::SourceId, stamp: fs_module_repository_signed::Stamp) -> fs_module_repository_signed::Admitted {
+///     fs_module_repository_signed::Admitted { source, stamp }
+/// }
+/// ```
+///
+/// ```compile_fail,E0624
+/// fn push(floors: &fs_module_repository_signed::Floors, source: &fs_module_repository_signed::SourceId, stamp: fs_module_repository_signed::Stamp) {
+///     let _ = floors.admit(source, stamp, fs_module_repository_signed::Moment(0));
+/// }
+/// ```
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Admitted {
     source: SourceId,
@@ -81,11 +100,16 @@ impl Floors {
         self.floors.get(source).copied()
     }
 
-    /// Whether `stamp` may be accepted from `source` at `now`; changes nothing.
+    /// Whether `stamp` would be accepted from `source` at `now`; changes nothing. Only the read flow makes the `Admitted` proof that
+    /// moves a floor, so no caller can push a floor to a serial no real catalog reaches.
     ///
     /// # Errors
     /// [`FloorRefused`] with the attack it is.
-    pub fn admit(
+    pub fn check(&self, source: &SourceId, stamp: Stamp, now: Moment) -> Result<(), FloorRefused> {
+        self.admit(source, stamp, now).map(|_| ())
+    }
+
+    pub(crate) fn admit(
         &self,
         source: &SourceId,
         stamp: Stamp,
@@ -97,32 +121,41 @@ impl Floors {
         if now > stamp.expires {
             return Err(FloorRefused::Expired);
         }
-        if let Some(floor) = self.floors.get(source) {
-            if stamp.serial < floor.serial {
-                return Err(FloorRefused::Rollback);
-            }
-            if stamp.serial == floor.serial && stamp.digest != floor.digest {
-                return Err(FloorRefused::Mixed);
-            }
-            if stamp.serial > floor.serial && stamp.issued < floor.issued {
-                return Err(FloorRefused::Backdated);
-            }
+        if stamp.issued.0 > now.0.saturating_add(CLOCK_SKEW) {
+            return Err(FloorRefused::FutureIssue);
         }
+        self.against_floor(source, stamp)?;
         Ok(Admitted {
             source: source.clone(),
             stamp,
         })
     }
 
-    /// Moves the floor of the proof's source to the proof's catalog. The floor never goes down: a proof that is older than the floor
-    /// (made before another read advanced it) leaves the floor where it is.
-    pub fn advance(&mut self, proof: &Admitted) {
-        let newer = self
-            .floors
-            .get(&proof.source)
-            .is_none_or(|floor| proof.stamp.serial >= floor.serial);
-        if newer {
-            self.floors.insert(proof.source.clone(), proof.stamp);
+    fn against_floor(&self, source: &SourceId, stamp: Stamp) -> Result<(), FloorRefused> {
+        let Some(floor) = self.floors.get(source) else {
+            return Ok(());
+        };
+        if stamp.serial < floor.serial {
+            return Err(FloorRefused::Rollback);
         }
+        if stamp.serial == floor.serial && stamp.digest != floor.digest {
+            return Err(FloorRefused::Mixed);
+        }
+        if stamp.serial > floor.serial && stamp.issued < floor.issued {
+            return Err(FloorRefused::Backdated);
+        }
+        Ok(())
+    }
+
+    /// Moves the floor of the proof's source to the proof's catalog. The same rules as the check are applied AGAIN against the floor as it
+    /// is now (another read may have moved it since): a proof that is stale, mixed or backdated now is refused and the floor stays. A
+    /// store adapter moves a floor only through this method.
+    ///
+    /// # Errors
+    /// [`FloorRefused`] when the proof no longer fits the floor.
+    pub fn advance(&mut self, proof: &Admitted) -> Result<(), FloorRefused> {
+        self.against_floor(&proof.source, proof.stamp)?;
+        self.floors.insert(proof.source.clone(), proof.stamp);
+        Ok(())
     }
 }

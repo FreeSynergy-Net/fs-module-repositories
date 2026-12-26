@@ -1,6 +1,7 @@
 //! The name of a source and the list of accepted sources.
 //!
-//! Pattern: Aggregate with invariants - the list is the only way to add, switch or remove a source; the REFERENCE source (ours) is
+//! Pattern: Aggregate with invariants - the list is the only way to add, switch or remove a source; a removed name is retired for good (no new
+//! source inherits the keys or the floor of an old one); the REFERENCE source (ours) is
 //! there from the start and cannot be removed or switched off; an address is admitted through the kind registry of
 //! `fs-module-repository-kinds` before it is stored; a name is taken once. Adding a source never adds a key (trust is a separate step).
 
@@ -47,6 +48,9 @@ pub enum SourceRefused {
     Unknown,
     /// The reference source cannot be removed or switched off.
     Reference,
+    /// The name was used by a source that was removed; a name is never given to another address (its pinned keys and its floor are
+    /// keyed by the name and must not pass to a new source).
+    Retired,
     /// The address is not admitted for the kind (the code of the reason is in the first field).
     Address(&'static str),
 }
@@ -60,6 +64,7 @@ impl SourceRefused {
             Self::Taken => "source-taken",
             Self::Unknown => "source-unknown",
             Self::Reference => "source-reference",
+            Self::Retired => "source-retired",
             Self::Address(code) => code,
         }
     }
@@ -105,6 +110,7 @@ impl Source {
 pub struct SourceList {
     kind: String,
     sources: Vec<Source>,
+    retired: Vec<SourceId>,
 }
 
 impl SourceList {
@@ -120,6 +126,7 @@ impl SourceList {
         let mut list = Self {
             kind: kind.to_owned(),
             sources: Vec::new(),
+            retired: Vec::new(),
         };
         list.insert(kinds, reference.0, reference.1, true)?;
         Ok(list)
@@ -135,6 +142,9 @@ impl SourceList {
         let id = SourceId::new(id)?;
         if self.sources.iter().any(|s| s.id == id) {
             return Err(SourceRefused::Taken);
+        }
+        if self.retired.contains(&id) {
+            return Err(SourceRefused::Retired);
         }
         let address = kinds
             .admit(&self.kind, AddressType::InternetAddress, address)
@@ -191,7 +201,8 @@ impl SourceList {
         if self.sources[at].reference {
             return Err(SourceRefused::Reference);
         }
-        self.sources.remove(at);
+        let gone = self.sources.remove(at);
+        self.retired.push(gone.id);
         Ok(())
     }
 
@@ -199,6 +210,12 @@ impl SourceList {
     #[must_use]
     pub fn all(&self) -> &[Source] {
         &self.sources
+    }
+
+    /// The names of removed sources: they are never used again.
+    #[must_use]
+    pub fn retired(&self) -> &[SourceId] {
+        &self.retired
     }
 
     /// The source of a name.

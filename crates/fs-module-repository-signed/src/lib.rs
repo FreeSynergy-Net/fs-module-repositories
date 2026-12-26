@@ -19,10 +19,10 @@ mod source;
 mod stamp;
 mod state;
 
-pub use floor::{Admitted, FloorRefused, Floors};
+pub use floor::{Admitted, CLOCK_SKEW, FloorRefused, Floors};
 pub use ports::{Failed, Fetch, Fetched, Keep, Parse, Trust};
 pub use reading::{Verified, read};
 pub use schedule::{IntervalTooShort, MIN_INTERVAL, Schedule};
 pub use source::{Source, SourceId, SourceList, SourceRefused};
-pub use stamp::{Digest, Moment, Serial, Stamp};
-pub use state::{NotAllowed, ReadRefused, ReadState};
+pub use stamp::{Digest, Facts, Moment, Serial, Stamp};
+pub use state::{NotAllowed, READ_TIMEOUT, ReadRefused, ReadState};
