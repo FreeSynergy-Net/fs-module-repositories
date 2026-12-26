@@ -1,4 +1,4 @@
-# fs-module-repository: open cards
+# fs-module-repositories: open cards
 
 - [ ] 26.12. The check of the local path is lexical (absolute, no `..`, no control character); the path format of the OS family and the open by handle belong to the OS part and the files path format crate (a typed name from the format crate replaces the string).
 - [ ] 26.12. The host check reads the literal only; the connection layer must check the resolved address against the same classes (a public-looking name can resolve to a private address), and must refuse a redirect to a local place.
