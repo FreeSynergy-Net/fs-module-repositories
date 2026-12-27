@@ -1,4 +1,4 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-module-repository-kinds", "crates/fs-module-repository-signed"]
+members = ["crates/fs-module-repository-kinds", "crates/fs-module-repository-signed", "crates/fs-module-repository-catalog"]
 

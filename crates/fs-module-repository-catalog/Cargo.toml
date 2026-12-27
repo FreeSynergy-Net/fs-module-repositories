@@ -1,0 +1,19 @@
+[package]
+name = "fs-module-repository-catalog"
+description = "FreeSynergy signed repositories: the Parse port over the package catalog format, schema 2 and 3 only"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+authors = ["FreeSynergy <support@freesynergy.net>"]
+repository = "https://github.com/FreeSynergy-Net/fs-module-repositories"
+readme = "README.md"
+publish = ["freesynergy"]
+include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE-*"]
+
+[dependencies]
+fs-module-repository-signed = { path = "../fs-module-repository-signed", version = "0.1.0" }
+fs-format-package-catalog = { version = "0.1", registry = "freesynergy" }
+
+[lints.rust]
+unsafe_code = "forbid"
