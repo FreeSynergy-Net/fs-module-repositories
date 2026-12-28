@@ -10,7 +10,7 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
-use fs_format_package_catalog::{Catalog, CatalogLimits, Schema, parse};
+use fs_format_package_catalog::{Catalog, CatalogLimits, ParseError, Schema, parse};
 use fs_module_repository_signed::{Facts, Failed, Moment, Parse, Serial};
 
 /// The parse of a signed catalog of schema 2 or 3.
@@ -62,7 +62,11 @@ impl SchemaTwoParse {
     /// # Errors
     /// [`Refusal`].
     pub fn read(&self, bytes: &[u8]) -> Result<(Catalog, Facts), Refusal> {
-        let catalog = parse(bytes, &self.limits).map_err(|_| Refusal::NotACatalog)?;
+        let catalog = parse(bytes, &self.limits).map_err(|error| match error {
+            // a schema number the format does not know is a schema refusal, not a broken file
+            ParseError::UnknownSchema { .. } => Refusal::SchemaUnsupported,
+            _ => Refusal::NotACatalog,
+        })?;
         // a positive list: a schema that is added later is not read until it is named here
         if !matches!(catalog.head.schema, Schema::Two | Schema::Three) {
             return Err(Refusal::SchemaUnsupported);

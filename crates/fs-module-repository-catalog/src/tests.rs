@@ -96,9 +96,10 @@ fn an_unknown_later_schema_is_not_read_by_default() {
         .read(&file("fs-schema=\"4\" fs-serial=\"7\" fs-issued=\"100\" fs-expires=\"200\""))
         .err()
         .map(crate::Refusal::code);
-    assert!(
-        matches!(code, Some("schema-unsupported" | "not-a-catalog")),
-        "a schema the format does not know is refused with a code, never read: {code:?}"
+    assert_eq!(
+        code,
+        Some("schema-unsupported"),
+        "a schema the format does not know is refused as a schema, never read"
     );
 }
 
