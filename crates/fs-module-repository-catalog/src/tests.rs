@@ -85,3 +85,41 @@ fn a_refusal_names_its_reason_and_echoes_nothing() {
         Some("not-a-catalog")
     );
 }
+
+#[test]
+fn an_unknown_later_schema_is_not_read_by_default() {
+    assert_eq!(
+        read("fs-schema=\"4\" fs-serial=\"7\" fs-issued=\"100\" fs-expires=\"200\""),
+        Err(Failed)
+    );
+    let code = SchemaTwoParse::default()
+        .read(&file("fs-schema=\"4\" fs-serial=\"7\" fs-issued=\"100\" fs-expires=\"200\""))
+        .err()
+        .map(crate::Refusal::code);
+    assert!(
+        matches!(code, Some("schema-unsupported" | "not-a-catalog")),
+        "a schema the format does not know is refused with a code, never read: {code:?}"
+    );
+}
+
+#[test]
+fn the_facts_hold_no_digest_and_the_catalog_keeps_its_own_for_information_only() {
+    // the digest of the signed bytes is the verify side's word: `Facts` has none, so a lying parse cannot make two catalogs look alike
+    let (catalog, facts) = SchemaTwoParse::default()
+        .parse(&file("fs-schema=\"2\" fs-serial=\"7\" fs-issued=\"100\" fs-expires=\"200\""))
+        .expect("reads");
+    assert_eq!((facts.serial, facts.issued, facts.expires), (Serial(7), Moment(100), Moment(200)));
+    let again = SchemaTwoParse::default()
+        .parse(&file("fs-schema=\"2\" fs-serial=\"8\" fs-issued=\"100\" fs-expires=\"200\""))
+        .expect("reads")
+        .0;
+    assert_ne!(catalog.digest, again.digest, "two different files, two different information digests");
+}
+
+#[test]
+fn a_catalog_over_the_limits_is_refused_with_the_code_of_a_non_catalog() {
+    let mut big = file("fs-schema=\"2\" fs-serial=\"7\" fs-issued=\"100\" fs-expires=\"200\"");
+    big.extend(std::iter::repeat_n(b' ', 9 * 1024 * 1024));
+    let code = SchemaTwoParse::default().read(&big).err().map(crate::Refusal::code);
+    assert_eq!(code, Some("not-a-catalog"));
+}
