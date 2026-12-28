@@ -65,3 +65,23 @@ fn bytes_that_are_no_catalog_are_refused() {
     assert!(parse.parse(b"<components>").is_err());
     assert!(parse.parse(&[0xff, 0xfe]).is_err());
 }
+
+#[test]
+fn a_refusal_names_its_reason_and_echoes_nothing() {
+    let parse = SchemaTwoParse::default();
+    let code = |bytes: &[u8]| parse.read(bytes).err().map(crate::Refusal::code);
+    assert_eq!(code(b"<nope"), Some("not-a-catalog"));
+    assert_eq!(
+        code(&file("fs-serial=\"7\" fs-issued=\"100\" fs-expires=\"200\"")),
+        Some("schema-unsupported")
+    );
+    assert_eq!(
+        code(&file("fs-schema=\"2\" fs-serial=\"7\" fs-issued=\"200\" fs-expires=\"100\"")),
+        Some("not-a-catalog"),
+        "the format itself refuses an expiry before the issue"
+    );
+    assert_eq!(
+        code(&file("fs-schema=\"3\" fs-serial=\"7\" fs-issued=\"100\" fs-expires=\"100\"")),
+        Some("not-a-catalog")
+    );
+}
