@@ -1,5 +1,10 @@
 # The neighbours that are not in the index yet, by the exact sha of the owner's pushed commit (patch-by-sha CI; removed when they are indexed).
+# The same shas as the CI patch of fs-format-package-catalog unreviewed/repin-04 (65737cc5), which that repo's CI reads green with.
 [patch.freesynergy]
 fs-format-package-catalog = { git = "https://github.com/FreeSynergy-Net/fs-format-package-catalog", rev = "65737cc50c119a82fba11375ef39234da5e01d07" }
-fs-format-appstream = { git = "https://github.com/FreeSynergy-Net/fs-format-appstream", rev = "847ce9b9a8f8be7bb8e250a8a4e35c75c1e204f9" }
+fs-core-value = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
+fs-core-code = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
+fs-core-command = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
 fs-core-time = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
+fs-format-appstream = { git = "https://github.com/FreeSynergy-Net/fs-format-appstream", rev = "242314046a71ae4c991978a1b832bebbfe5a22b2" }
+fs-core-format = { git = "https://github.com/FreeSynergy-Net/fs-core-format", rev = "a611daa0054e62562a306346136d198fa648d3c4" }
