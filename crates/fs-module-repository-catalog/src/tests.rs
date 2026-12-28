@@ -1,5 +1,7 @@
 //! Rows of the schema-2 parse: the facts come from the catalog root in seconds, schema 1 and a missing serial, issue time or expiry are
 //! refused, a catalog that is not a catalog is refused, and a control twin of each refusal reads.
+//!
+//! Pattern: Specification rows (one refusal, one control twin that reads).
 
 use fs_module_repository_signed::{Failed, Moment, Parse as _, Serial};
 
