@@ -10,9 +10,9 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
 name = "fs-core-registry"
-version = "0.1.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "2303e421fcb55b1dc07f2f064c6f433d31522fd77e39cb1b8a6666cf348dc897"
+version = "0.4.0"
+source = "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/"
+checksum = "0241c1b9b5470a8b550d880e5ebe55b28fd11f81d16049c1529364f7d545fe95"
 
 [[package]]
 name = "fs-module-repositories-import"
