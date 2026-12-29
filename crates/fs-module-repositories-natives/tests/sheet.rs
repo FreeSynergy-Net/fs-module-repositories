@@ -15,6 +15,10 @@ fn sheet_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../sheet")
 }
 
+fn standins_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/base_standins")
+}
+
 #[test]
 fn the_sheet_reads_and_names_the_module_and_its_five_kinds() {
     let sheet = load_sheet(&sheet_dir()).expect("the sheet reads");
@@ -25,7 +29,7 @@ fn the_sheet_reads_and_names_the_module_and_its_five_kinds() {
 
 #[tokio::test]
 async fn the_sheet_registers_in_the_host() {
-    let rig = Rig::open(&sheet_dir(), 1 << 20, NOW)
+    let rig = Rig::open_with(&sheet_dir(), &[&standins_dir()], 1 << 20, NOW)
         .await
         .expect("the host takes the kinds of the sheet");
     assert_eq!(rig.sheet.kinds.len(), KINDS.len());

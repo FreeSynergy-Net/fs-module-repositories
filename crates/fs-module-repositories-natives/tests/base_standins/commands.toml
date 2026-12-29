@@ -1,0 +1,52 @@
+format = "fsp/1"
+role = "module"
+# A stand-in base sheet for the rows of this crate: the kinds that the repositories sheet references but other modules own (a person, a repository,
+# a signing key, a media type). The real owners replace it; the rows only need the targets to exist in the host.
+module = "standins"
+contract = "standins"
+contract_version = "0.1.0"
+scope = "own-contract"
+form_source_level = 2
+provides = ["people", "repos", "keys", "media-types"]
+commands = []
+requires = []
+
+[[kinds]]
+kind = "people"
+object = "Person"
+names = "title"
+label = "standins.person"
+sets = [{ "set" = "records", "version" = 1 }]
+field = [
+  { name = "title", basic = "text", required = true, label = "standins.title" },
+]
+
+[[kinds]]
+kind = "repos"
+object = "Repository"
+names = "title"
+label = "standins.repository"
+sets = [{ "set" = "records", "version" = 1 }]
+field = [
+  { name = "title", basic = "text", required = true, label = "standins.title" },
+]
+
+[[kinds]]
+kind = "keys"
+object = "Key"
+names = "title"
+label = "standins.key"
+sets = [{ "set" = "records", "version" = 1 }]
+field = [
+  { name = "title", basic = "text", required = true, label = "standins.title" },
+]
+
+[[kinds]]
+kind = "media-types"
+object = "MediaType"
+names = "title"
+label = "standins.media-type"
+sets = [{ "set" = "records", "version" = 1 }]
+field = [
+  { name = "title", basic = "text", required = true, label = "standins.title" },
+]
