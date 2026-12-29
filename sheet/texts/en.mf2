@@ -31,3 +31,4 @@ repositories.release.state = State
 repositories.release.tag = Tag
 repositories.release.tag-commit = Tag commit
 repositories.release.version = Version
+repositories.crate-owner.repository = Repository

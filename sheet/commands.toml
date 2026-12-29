@@ -1,5 +1,5 @@
 # Source of the Repositories module sheet: the release, its assets, the pin, the crate source and the crate owner as DATA on the object layer
-# (design: the plan "environment from the tool", job 3; shapes by Advisor 2, 29.12.2026). Built beside the old tool and UNUSED: nothing reads these kinds
+# (design: the plan "environment from the tool", job 3; 29.12.2026). Built beside the old tool and UNUSED: nothing reads these kinds
 # until the tool is dissolved. CLASS: security (the kinds feed the land gate and the signing); AI ceiling `read` on every kind.
 # Every kind has sets = []: NO generic create, update or delete word of the host is served; every write goes through the natives of this module (card 2 of CHECKLIST.md: state forward only, published immutable, pin commit XOR version, crate source unique, guard word only). Until the natives crate lands, nothing can be written.
 # Not here (cards in CHECKLIST.md): the rows that need code (state forward only, a published release immutable, digest format, a pin names exactly one of
@@ -12,7 +12,7 @@ scope = "own-contract"
 form_source_level = 2
 provides = ["releases", "release-assets", "pins", "crate-sources", "crate-owners"]
 commands = []
-requires = [{ "module" = "person", "required" = true, "at_least" = "0.6.3" }]
+requires = [{ "module" = "person", "required" = true, "at_least" = "0.9.1" }]
 
 # A release of a repository: one annotated tag, one signed state line. States go forward only: draft -> signed -> published -> yanked. A yank is a state, never a delete.
 [[kinds]]
@@ -82,7 +82,7 @@ field = [
   { name = "repository", basic = "reference", target = "Repository", required = true, label = "repositories.crate-source.repository" },
 ]
 
-# Who owns a crate, and whether the owner is pinned.
+# Who owns a crate, whether the owner is pinned, and for which repository (the security pin of the index is crate -> repository).
 [[kinds]]
 kind = "crate-owners"
 object = "CrateOwner"
@@ -93,5 +93,6 @@ sets = []
 field = [
   { name = "crate", basic = "text", required = true, label = "repositories.crate-owner.crate" },
   { name = "owner", basic = "reference", target = "Person", required = true, label = "repositories.crate-owner.owner" },
+  { name = "repository", basic = "reference", target = "Repository", label = "repositories.crate-owner.repository" },
   { name = "pinned", basic = "flag", label = "repositories.crate-owner.pinned" },
 ]
