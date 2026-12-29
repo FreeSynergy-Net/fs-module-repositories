@@ -1,7 +1,7 @@
 [package]
 name = "fs-module-repository-signed"
 description = "FreeSynergy signed repositories: the rollback floor, the read state, the accepted-source list, the refresh schedule and the one verified read over ports"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"

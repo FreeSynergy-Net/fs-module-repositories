@@ -2,3 +2,6 @@
 resolver = "2"
 members = ["crates/fs-module-repository-kinds", "crates/fs-module-repository-signed", "crates/fs-module-repositories-rules", "crates/fs-module-repositories-import"]
 
+
+[workspace.package]
+version = "0.1.0"

@@ -1,0 +1,22 @@
+# Every tag vX.Y.Z creates a GitHub Pre-release whose notes are the section `## X.Y.Z` of CHANGELOG.md and attests the crates.
+# The run fails (before anything is created) unless tag = Cargo workspace version = non-empty CHANGELOG section.
+name: release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+      attestations: write
+      packages: write
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@d31aa75d8cef5cf8a90b232835ea85e70825ac09
+    with:
+      kind: library
+      name: fs-module-repositories
