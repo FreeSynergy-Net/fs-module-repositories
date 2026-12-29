@@ -67,7 +67,7 @@ field = [
   { name = "pinKind", basic = "choice", choices = ["crate", "workflow", "action", "toolchain"], required = true, label = "repositories.pin.kind" },
   { name = "target", basic = "reference", target = "Repository", required = true, label = "repositories.pin.target" },
   { name = "targetName", basic = "text", label = "repositories.pin.target-name" },
-  { name = "commit", basic = "text", label = "repositories.pin.commit" },
+  { name = "commitId", basic = "text", label = "repositories.pin.commit-id" },
   { name = "version", basic = "text", label = "repositories.pin.version" },
 ]
 
