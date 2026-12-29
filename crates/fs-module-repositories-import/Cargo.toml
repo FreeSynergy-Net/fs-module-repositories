@@ -1,0 +1,20 @@
+[package]
+name = "fs-module-repositories-import"
+description = "FreeSynergy repositories module import: reads the two lists of the old tool (crate sources, pinned crate owners) into the values the kinds crate-source and crate-owner are written from; nothing is stored here"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+authors = ["FreeSynergy <support@freesynergy.net>"]
+repository = "https://github.com/FreeSynergy-Net/fs-module-repositories"
+readme = "README.md"
+publish = ["freesynergy"]
+include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE-*"]
+
+[dependencies]
+fs-module-repositories-rules = { path = "../fs-module-repositories-rules", version = "0.1.0" }
+serde = { version = "1", features = ["derive"] }
+toml = { version = "0.9", default-features = false, features = ["parse", "serde", "std"] }
+
+[lints.rust]
+unsafe_code = "forbid"
