@@ -1,0 +1,23 @@
+[package]
+name = "fs-module-repositories-natives"
+description = "FreeSynergy repositories module natives: the words that write the release, pin, crate-source and crate-owner records through the object host, over the rules crate (first head: the sheet loads in the host)"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+authors = ["FreeSynergy <support@freesynergy.net>"]
+repository = "https://github.com/FreeSynergy-Net/fs-module-repositories"
+readme = "README.md"
+publish = ["freesynergy"]
+include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE-*"]
+
+[dependencies]
+fs-module-repositories-rules = { path = "../fs-module-repositories-rules", version = "0.1.0" }
+
+[dev-dependencies]
+fs-core-objects-kit = { version = "0.11.0", registry = "freesynergy" }
+fs-core-objects-host = { version = "0.11.0", registry = "freesynergy" }
+tokio = { version = "1", features = ["rt", "macros"] }
+
+[lints.rust]
+unsafe_code = "forbid"

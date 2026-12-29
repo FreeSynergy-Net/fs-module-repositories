@@ -1,0 +1,45 @@
+# CI patch by sha (NEVER on a landing head): the neighbour crates the new object host needs, by git rev, until they are in the registry.
+# CI patch by sha (tool step for a branch; NEVER on a landing head): the registry crates of the 0.4.0 release, by the pushed sha of main of the registry repo.
+[patch.freesynergy]
+
+# The renamed neighbours by git rev (C1 table 29.12.; each waits for the tag named after it).
+# waits: C8 landing + tag, stamp word
+fs-connection-local = { git = "https://github.com/FreeSynergy-Net/fs-connection-local", rev = "60895be74b96b728b1ce46c27df7dd5731e7c828" }
+fs-connection-local-contract = { git = "https://github.com/FreeSynergy-Net/fs-connection-local", rev = "60895be74b96b728b1ce46c27df7dd5731e7c828" }
+# waits: fs-core-os tag (C8)
+fs-core-os = { git = "https://github.com/FreeSynergy-Net/fs-core-os", rev = "0625693613ad67fd8a416515570df125bea55cf9" }
+# waits: C8 move onto fs-os-root, then tag
+fs-os-unix-peer = { git = "https://github.com/FreeSynergy-Net/fs-os-unix", rev = "b036a0083c38b144ddb363a9d5f7e78fe716b47a" }
+# waits: fs-os-root + fs-format-toml tags, C3 landing
+fs-packages-install-plan = { git = "https://github.com/FreeSynergy-Net/fs-module-packages", rev = "0b0f6eb8e50c24ce0db0e3f3e3a567bf981d9d6c" }
+# waits: stamp word, rows, landing + tag by C1
+fs-door-client = { git = "https://github.com/FreeSynergy-Net/fs-module-door", rev = "56340e890d7072c189615d0ed784e9cda5286294" }
+# waits: the registry index entry of the released v0.1.0 (tags exist, the Repository index has no row yet); drop when it is indexed
+fs-format-toml = { git = "https://github.com/FreeSynergy-Net/fs-format-toml", rev = "96e52608aed4545a5e0c278c0b758d295df6c769" }
+fs-object-shortcut = { git = "https://github.com/FreeSynergy-Net/fs-object-shortcut", rev = "c5ac1e7a73f57e9b2d65fe47eb2a9711e33b1bc0" }
+# waits: C8 landing + tag
+fs-object-language-tag = { git = "https://github.com/FreeSynergy-Net/fs-object-language-tag", rev = "2cc85c6bb946c27a2e6cbf3b6485195e7a1d4946" }
+
+# The format crates (C10 patch table of 28.12.2026, heads CI-green).
+fs-core-format         = { git = "https://github.com/FreeSynergy-Net/fs-core-format",         rev = "74103ef53ca4f15b2ce5c81836598cde84639eaa" }
+fs-format-synonyms     = { git = "https://github.com/FreeSynergy-Net/fs-format-synonyms",     rev = "18c4ef1d9f38ad4137c69c9537b7f0294a3165f6" }
+fs-format-target       = { git = "https://github.com/FreeSynergy-Net/fs-format-target",       rev = "525685df4ca48509a1301a08003c2961ac065fd2" }
+fs-format-command-line = { git = "https://github.com/FreeSynergy-Net/fs-format-command-line", rev = "bb4f68af0a7de8f7c1485561868f0d33cd22bc62" }
+fs-format-mcp          = { git = "https://github.com/FreeSynergy-Net/fs-format-mcp",          rev = "fc582f85f410a2da16de0158743c664e06a399f3" }
+fs-format-html         = { git = "https://github.com/FreeSynergy-Net/fs-format-html",         rev = "b31628ea923bb469df078029a7ca2285e03ac617" }
+fs-format-commonmark-links = { git = "https://github.com/FreeSynergy-Net/fs-format-commonmark", rev = "53377fd32e97dfe0f2cc0a54da3752dd07daa605" }
+fs-object-path         = { git = "https://github.com/FreeSynergy-Net/fs-object-path",         rev = "7ffddf5c02b55424233dd0a2cd6012eadebce36c" }
+fs-format-fsp          = { git = "https://github.com/FreeSynergy-Net/fs-format-fsp", rev = "7cd0445d17d3f18b868e9cee5e6852e891065bb1" }
+fs-formats-finding     = { git = "https://github.com/FreeSynergy-Net/fs-module-formats",      rev = "daab137f26487b74ad8bd3abd59ad957e6304ac6" }
+fs-formats-embeds      = { git = "https://github.com/FreeSynergy-Net/fs-module-formats",      rev = "daab137f26487b74ad8bd3abd59ad957e6304ac6" }
+# fs-object-language-tag asks for fs-object ^0.9.0 from the registry: this repo at the pushed head (waits: wave A landing + tag).
+
+# The new object host (head of the plural wave, by git rev): not in the registry yet.
+fs-core-objects = { git = "https://github.com/FreeSynergy-Net/fs-core-objects", rev = "60ff53515cc961c8c46f6e1509fbf3a83ad20735" }
+fs-core-objects-host = { git = "https://github.com/FreeSynergy-Net/fs-core-objects", rev = "60ff53515cc961c8c46f6e1509fbf3a83ad20735" }
+fs-core-objects-store = { git = "https://github.com/FreeSynergy-Net/fs-core-objects", rev = "60ff53515cc961c8c46f6e1509fbf3a83ad20735" }
+fs-core-objects-kit = { git = "https://github.com/FreeSynergy-Net/fs-core-objects", rev = "60ff53515cc961c8c46f6e1509fbf3a83ad20735" }
+fs-core-objects-text = { git = "https://github.com/FreeSynergy-Net/fs-core-objects", rev = "60ff53515cc961c8c46f6e1509fbf3a83ad20735" }
+fs-core-objects-content-disk = { git = "https://github.com/FreeSynergy-Net/fs-core-objects", rev = "60ff53515cc961c8c46f6e1509fbf3a83ad20735" }
+fs-connection-local-serve = { git = "https://github.com/FreeSynergy-Net/fs-core-objects", rev = "60ff53515cc961c8c46f6e1509fbf3a83ad20735" }
+fs-format-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-core-objects", rev = "60ff53515cc961c8c46f6e1509fbf3a83ad20735" }
