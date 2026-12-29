@@ -8,8 +8,10 @@
 
 mod error;
 mod owners;
+mod shape;
 mod sources;
 
 pub use error::ImportRefused;
 pub use owners::{PinnedOwner, read_pinned_owners};
+pub use shape::MAX_BYTES;
 pub use sources::{SourceLine, read_crate_sources};
