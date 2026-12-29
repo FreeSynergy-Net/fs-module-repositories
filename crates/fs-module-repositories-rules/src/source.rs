@@ -29,11 +29,11 @@ impl CrateSources {
     /// # Errors
     /// `CrateSourceTaken` when the crate name already has a repository (also the same one: a name is listed once; `-` and `_` and letter case do not make a different name).
     pub fn add(&mut self, crate_name: &str, repository: &str) -> Result<(), Refusal> {
-        if self.by_crate.contains_key(crate_name) {
+        let key = normalise(crate_name);
+        if self.by_crate.contains_key(&key) {
             return Err(Refusal::CrateSourceTaken);
         }
-        self.by_crate
-            .insert(crate_name.to_owned(), repository.to_owned());
+        self.by_crate.insert(key, repository.to_owned());
         Ok(())
     }
 
