@@ -6,7 +6,7 @@
 //! An INTERNET ADDRESS has an allowed scheme (`https` or `ssh`), a host, an optional port, no password and, for `https`, no user part.
 
 use crate::host::HostClass;
-use crate::internet::{Scheme, check_internet};
+use crate::internet::{Scheme, canonical_internet, check_internet};
 
 /// The most characters of an address.
 pub const ADDRESS_MAX: usize = 2048;
@@ -109,19 +109,19 @@ impl Address {
         if text.chars().any(|c| c.is_control() || c == ' ') {
             return Err(AddressRefused::BadCharacter);
         }
-        let (host, scheme) = match ty {
+        let (host, scheme, text) = match ty {
             AddressType::LocalPath => {
                 check_local_path(text)?;
-                (None, None)
+                (None, None, text.to_owned())
             }
             AddressType::InternetAddress => {
                 let (class, scheme) = check_internet(text)?;
-                (Some(class), Some(scheme))
+                (Some(class), Some(scheme), canonical_internet(text, scheme))
             }
         };
         Ok(Self {
             ty,
-            text: text.to_owned(),
+            text,
             host,
             scheme,
         })
@@ -133,7 +133,8 @@ impl Address {
         self.ty
     }
 
-    /// The text as it was given.
+    /// The stored text: for an internet address the canonical form (lower-case scheme and host), so two spellings of one place are
+    /// equal; a local path as it was given.
     #[must_use]
     pub fn as_str(&self) -> &str {
         &self.text

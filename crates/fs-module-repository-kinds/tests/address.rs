@@ -215,3 +215,33 @@ fn the_host_of_an_internet_address_is_classified_by_its_literal_form() {
             .is_none()
     );
 }
+
+#[test]
+fn an_internet_address_is_stored_in_one_canonical_form_and_two_spellings_are_equal() {
+    let plain = internet("https://example.org/Repo.git?Ref=Main").expect("an address");
+    let spelled = internet("HTTPS://Example.ORG/Repo.git?Ref=Main").expect("an address");
+    assert_eq!(plain, spelled, "scheme and host in any case are one place");
+    assert_eq!(
+        spelled.as_str(),
+        "https://example.org/Repo.git?Ref=Main",
+        "the path and the query keep their case"
+    );
+    let ssh = internet("SSH://Git@Host.Example:2222/Org/Repo").expect("an address");
+    assert_eq!(
+        ssh.as_str(),
+        "ssh://Git@host.example:2222/Org/Repo",
+        "the user part keeps its case, the host does not"
+    );
+    let v6 = internet("https://[2606:4700:4700::ABCD]:8443/x").expect("an address");
+    assert_eq!(v6.as_str(), "https://[2606:4700:4700::abcd]:8443/x");
+    assert_ne!(
+        internet("https://example.org/Repo").expect("an address"),
+        internet("https://example.org/repo").expect("an address")
+    );
+}
+
+#[test]
+fn a_local_path_is_stored_as_given() {
+    let path = local("/Srv/Data/Repo").expect("a path");
+    assert_eq!(path.as_str(), "/Srv/Data/Repo");
+}

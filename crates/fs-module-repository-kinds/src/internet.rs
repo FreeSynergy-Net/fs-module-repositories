@@ -36,6 +36,26 @@ impl Scheme {
     }
 }
 
+/// The canonical text of an address that `check_internet` accepted: lower-case scheme and host (the user part, the port digits and
+/// everything after the authority stay as written), so two spellings of one place are one stored text.
+pub(crate) fn canonical_internet(text: &str, scheme: Scheme) -> String {
+    let rest = text.split_once("://").map_or(text, |(_, rest)| rest);
+    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let (authority, tail) = rest.split_at(end);
+    let (user, hostport) = match authority.rsplit_once('@') {
+        Some((user, hostport)) => (Some(user), hostport),
+        None => (None, authority),
+    };
+    let mut canonical = format!("{}://", scheme.word());
+    if let Some(user) = user {
+        canonical.push_str(user);
+        canonical.push('@');
+    }
+    canonical.push_str(&hostport.to_ascii_lowercase());
+    canonical.push_str(tail);
+    canonical
+}
+
 pub(crate) fn check_internet(text: &str) -> Result<(HostClass, Scheme), AddressRefused> {
     let (scheme, rest) = text.split_once("://").ok_or(AddressRefused::Scheme)?;
     let scheme = Scheme::from_word(scheme).ok_or(AddressRefused::Scheme)?;
