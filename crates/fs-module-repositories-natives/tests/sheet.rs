@@ -6,6 +6,7 @@
 use std::path::{Path, PathBuf};
 
 use fs_core_objects_kit::{Rig, load_sheet};
+use fs_core_value::CheckedName;
 use fs_module_repositories_natives::{KINDS, MODULE};
 
 const NOW: i64 = 1_794_823_200_000;
