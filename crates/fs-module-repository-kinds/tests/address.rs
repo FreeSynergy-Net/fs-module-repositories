@@ -245,3 +245,62 @@ fn a_local_path_is_stored_as_given() {
     let path = local("/Srv/Data/Repo").expect("a path");
     assert_eq!(path.as_str(), "/Srv/Data/Repo");
 }
+
+#[test]
+fn a_trailing_dot_and_the_default_port_are_no_second_spelling() {
+    let plain = internet("https://example.org/x").expect("an address");
+    for spelled in [
+        "https://example.org./x",
+        "https://example.org:443/x",
+        "HTTPS://EXAMPLE.ORG.:0443/x",
+    ] {
+        let other = internet(spelled).expect("an address");
+        assert_eq!(other, plain, "{spelled}");
+        assert_eq!(other.as_str(), "https://example.org/x", "{spelled}");
+    }
+    assert_eq!(
+        internet("ssh://git@host.example:22/o/r")
+            .expect("an address")
+            .as_str(),
+        "ssh://git@host.example/o/r"
+    );
+    assert_eq!(
+        internet("https://example.org:8443/x")
+            .expect("an address")
+            .as_str(),
+        "https://example.org:8443/x",
+        "another port stays"
+    );
+    assert_eq!(
+        internet("ssh://git@host.example:443/o/r")
+            .expect("an address")
+            .as_str(),
+        "ssh://git@host.example:443/o/r",
+        "443 is no default of ssh"
+    );
+    assert_eq!(
+        internet("https://example.org:22/x")
+            .expect("an address")
+            .as_str(),
+        "https://example.org:22/x",
+        "22 is no default of https"
+    );
+    assert_eq!(
+        internet("https://[2606:4700:4700::1111]:443/x")
+            .expect("an address")
+            .as_str(),
+        "https://[2606:4700:4700::1111]/x"
+    );
+}
+
+#[test]
+fn a_fragment_is_refused_so_a_stored_address_passes_the_connection_endpoint() {
+    for text in [
+        "https://example.org/x#frag",
+        "https://example.org#frag",
+        "https://example.org/x?q=1#frag",
+        "ssh://git@host.example/o/r#x",
+    ] {
+        assert_eq!(internet(text), Err("address-fragment"), "{text}");
+    }
+}

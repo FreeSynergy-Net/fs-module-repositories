@@ -64,6 +64,8 @@ pub enum AddressRefused {
     Port,
     /// A password in the address, or a user part on a scheme that has none.
     Credentials,
+    /// A fragment (`#...`): it is no part of the place, and the connection's endpoint refuses it.
+    Fragment,
 }
 
 impl AddressRefused {
@@ -81,6 +83,7 @@ impl AddressRefused {
             Self::Host => "address-host",
             Self::Port => "address-port",
             Self::Credentials => "address-credentials",
+            Self::Fragment => "address-fragment",
         }
     }
 }

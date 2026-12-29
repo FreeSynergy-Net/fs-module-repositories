@@ -36,11 +36,12 @@ impl Scheme {
     }
 }
 
-/// The canonical text of an address that `check_internet` accepted: lower-case scheme and host (the user part, the port digits and
-/// everything after the authority stay as written), so two spellings of one place are one stored text.
+/// The canonical text of an address that `check_internet` accepted: lower-case scheme and host, no trailing dot on a host name, no
+/// default port (443 for `https`, 22 for `ssh`); the user part, the other ports, the path and the query stay as written. Two
+/// spellings of one place are one stored text.
 pub(crate) fn canonical_internet(text: &str, scheme: Scheme) -> String {
     let rest = text.split_once("://").map_or(text, |(_, rest)| rest);
-    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let end = rest.find(['/', '?']).unwrap_or(rest.len());
     let (authority, tail) = rest.split_at(end);
     let (user, hostport) = match authority.rsplit_once('@') {
         Some((user, hostport)) => (Some(user), hostport),
@@ -51,12 +52,36 @@ pub(crate) fn canonical_internet(text: &str, scheme: Scheme) -> String {
         canonical.push_str(user);
         canonical.push('@');
     }
-    canonical.push_str(&hostport.to_ascii_lowercase());
+    // `check_internet` accepted the text, so the split cannot fail; the fallback keeps the text lower-cased.
+    let Ok((host, port)) = split_host_port(hostport) else {
+        canonical.push_str(&hostport.to_ascii_lowercase());
+        canonical.push_str(tail);
+        return canonical;
+    };
+    let host = host.to_ascii_lowercase();
+    if host.contains(':') {
+        canonical.push('[');
+        canonical.push_str(&host);
+        canonical.push(']');
+    } else {
+        canonical.push_str(host.strip_suffix('.').unwrap_or(&host));
+    }
+    let default_port = match scheme {
+        Scheme::Https => "443",
+        Scheme::Ssh => "22",
+    };
+    if let Some(port) = port.filter(|port| port.trim_start_matches('0') != default_port) {
+        canonical.push(':');
+        canonical.push_str(port);
+    }
     canonical.push_str(tail);
     canonical
 }
 
 pub(crate) fn check_internet(text: &str) -> Result<(HostClass, Scheme), AddressRefused> {
+    if text.contains('#') {
+        return Err(AddressRefused::Fragment);
+    }
     let (scheme, rest) = text.split_once("://").ok_or(AddressRefused::Scheme)?;
     let scheme = Scheme::from_word(scheme).ok_or(AddressRefused::Scheme)?;
     let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
