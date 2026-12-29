@@ -72,11 +72,13 @@ pub(crate) fn canonical_internet(text: &str, scheme: Scheme) -> String {
         Scheme::Ssh => "22",
     };
     // `check_internet` accepted the port, so it is a number up to 65535; it is written as the number (no leading zeros)
-    if let Some(port) = port.and_then(|port| port.parse::<u16>().ok()) {
-        if port.to_string() != default_port {
-            canonical.push(':');
-            canonical.push_str(&port.to_string());
-        }
+    let written = port
+        .and_then(|port| port.parse::<u16>().ok())
+        .map(|port| port.to_string())
+        .filter(|port| port != default_port);
+    if let Some(port) = written {
+        canonical.push(':');
+        canonical.push_str(&port);
     }
     canonical.push_str(tail);
     canonical
