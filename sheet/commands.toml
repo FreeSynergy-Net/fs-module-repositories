@@ -1,6 +1,7 @@
 # Source of the Repositories module sheet: the release, its assets, the pin, the crate source and the crate owner as DATA on the object layer
 # (design: the plan "environment from the tool", job 3; shapes by Advisor 2, 29.12.2026). Built beside the old tool and UNUSED: nothing reads these kinds
 # until the tool is dissolved. CLASS: security (the kinds feed the land gate and the signing); AI ceiling `read` on every kind.
+# Every kind has sets = []: NO generic create, update or delete word of the host is served; every write goes through the natives of this module (card 2 of CHECKLIST.md: state forward only, published immutable, pin commit XOR version, crate source unique, guard word only). Until the natives crate lands, nothing can be written.
 # Not here (cards in CHECKLIST.md): the rows that need code (state forward only, a published release immutable, digest format, a pin names exactly one of
 # commit and version, crate source unique per crate name, a write outside the guard word refused) live in a natives crate of this module; the TOML import
 # of the old crate-sources and crate-owners lists is a later head.
@@ -20,13 +21,13 @@ object = "Release"
 names = "version"
 label = "repositories.release"
 ai_access = "read"
-sets = [{ "set" = "records", "version" = 1 }]
+sets = []
 field = [
   { name = "repository", basic = "reference", target = "Repository", required = true, label = "repositories.release.repository" },
   { name = "version", basic = "text", required = true, label = "repositories.release.version" },
   { name = "tag", basic = "text", required = true, label = "repositories.release.tag" },
   { name = "tagCommit", basic = "text", required = true, label = "repositories.release.tag-commit" },
-  { name = "notes", basic = "text", label = "repositories.release.notes" },
+  { name = "notes", basic = "multilineText", label = "repositories.release.notes" },
   { name = "signer", basic = "reference", target = "Key", label = "repositories.release.signer" },
   { name = "attestationRun", basic = "text", label = "repositories.release.attestation-run" },
   { name = "attestationTime", basic = "dateTime", label = "repositories.release.attestation-time" },
@@ -40,12 +41,12 @@ object = "ReleaseAsset"
 names = "name"
 label = "repositories.asset"
 ai_access = "read"
-sets = [{ "set" = "records", "version" = 1 }]
+sets = []
 field = [
   { name = "release", basic = "reference", target = "Release", required = true, read_only = true, label = "repositories.asset.release" },
   { name = "name", basic = "text", required = true, label = "repositories.asset.name" },
-  { name = "mediaType", basic = "text", required = true, label = "repositories.asset.media-type" },
-  { name = "size", basic = "text", required = true, label = "repositories.asset.size" },
+  { name = "mediaType", basic = "reference", target = "MediaType", required = true, label = "repositories.asset.media-type" },
+  { name = "size", basic = "integer", required = true, label = "repositories.asset.size" },
   { name = "digest", basic = "text", required = true, label = "repositories.asset.digest" },
   { name = "signature", basic = "text", label = "repositories.asset.signature" },
 ]
@@ -57,7 +58,7 @@ object = "Pin"
 names = "target"
 label = "repositories.pin"
 ai_access = "read"
-sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
+sets = []
 field = [
   { name = "holder", basic = "reference", target = "Repository", required = true, label = "repositories.pin.holder" },
   { name = "place", basic = "text", required = true, label = "repositories.pin.place" },
@@ -75,7 +76,7 @@ object = "CrateSource"
 names = "crate"
 label = "repositories.crate-source"
 ai_access = "read"
-sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
+sets = []
 field = [
   { name = "crate", basic = "text", required = true, label = "repositories.crate-source.crate" },
   { name = "repository", basic = "reference", target = "Repository", required = true, label = "repositories.crate-source.repository" },
@@ -88,7 +89,7 @@ object = "CrateOwner"
 names = "crate"
 label = "repositories.crate-owner"
 ai_access = "read"
-sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
+sets = []
 field = [
   { name = "crate", basic = "text", required = true, label = "repositories.crate-owner.crate" },
   { name = "owner", basic = "reference", target = "Person", required = true, label = "repositories.crate-owner.owner" },
