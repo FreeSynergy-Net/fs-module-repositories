@@ -1,0 +1,15 @@
+[package]
+name = "fs-module-repositories-rules"
+description = "FreeSynergy repositories module rules that are not data: the release state line (forward only, published is fixed), the digest form, a pin names a commit or a version, one source repository per crate, a pinned crate owner names its repository"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+authors = ["FreeSynergy <support@freesynergy.net>"]
+repository = "https://github.com/FreeSynergy-Net/fs-module-repositories"
+readme = "README.md"
+publish = ["freesynergy"]
+include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE-*"]
+
+[lints.rust]
+unsafe_code = "forbid"

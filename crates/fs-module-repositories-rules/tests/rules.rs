@@ -1,0 +1,77 @@
+use fs_module_repositories_rules::{CrateSources, Digest, PinTarget, Refusal, ReleaseState, check_owner};
+
+const HEX: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+#[test]
+fn the_state_line_goes_forward_only() {
+    assert_eq!(ReleaseState::Draft.advance(ReleaseState::Signed), Ok(ReleaseState::Signed));
+    assert_eq!(ReleaseState::Draft.advance(ReleaseState::Yanked), Ok(ReleaseState::Yanked));
+    assert_eq!(ReleaseState::Published.advance(ReleaseState::Signed), Err(Refusal::StateBackward));
+    assert_eq!(ReleaseState::Yanked.advance(ReleaseState::Published), Err(Refusal::StateBackward));
+    assert_eq!(ReleaseState::Signed.advance(ReleaseState::Signed), Err(Refusal::StateBackward));
+}
+
+#[test]
+fn a_published_release_is_fixed() {
+    assert_eq!(ReleaseState::Draft.may_edit_fields(), Ok(()));
+    assert_eq!(ReleaseState::Signed.may_edit_fields(), Ok(()));
+    assert_eq!(ReleaseState::Published.may_edit_fields(), Err(Refusal::ReleaseFixed));
+    assert_eq!(ReleaseState::Yanked.may_edit_fields(), Err(Refusal::ReleaseFixed));
+}
+
+#[test]
+fn state_words_round_trip() {
+    for state in [ReleaseState::Draft, ReleaseState::Signed, ReleaseState::Published, ReleaseState::Yanked] {
+        assert_eq!(ReleaseState::from_word(state.word()), Some(state));
+    }
+    assert_eq!(ReleaseState::from_word("deleted"), None);
+}
+
+#[test]
+fn the_digest_has_one_form() {
+    assert!(Digest::parse(&format!("sha256:{HEX}")).is_ok());
+    for bad in [HEX.to_owned(), format!("sha256:{}", &HEX[1..]), format!("sha256:{}", HEX.to_uppercase()), format!("sha512:{HEX}"), String::new()] {
+        assert_eq!(Digest::parse(&bad), Err(Refusal::DigestForm), "{bad}");
+    }
+}
+
+#[test]
+fn a_pin_names_a_commit_or_a_version() {
+    let commit = &HEX[..40];
+    assert_eq!(PinTarget::from_fields(Some(commit), None), Ok(PinTarget::Commit(commit.to_owned())));
+    assert_eq!(PinTarget::from_fields(None, Some("0.4.0")), Ok(PinTarget::Version("0.4.0".to_owned())));
+    assert_eq!(PinTarget::from_fields(Some(commit), Some("0.4.0")), Err(Refusal::PinTargetBoth));
+    assert_eq!(PinTarget::from_fields(None, None), Err(Refusal::PinTargetMissing));
+    assert_eq!(PinTarget::from_fields(Some(""), Some("")), Err(Refusal::PinTargetMissing));
+    assert_eq!(PinTarget::from_fields(Some("abc"), None), Err(Refusal::CommitForm));
+}
+
+#[test]
+fn a_crate_has_one_source() {
+    let mut sources = CrateSources::new();
+    assert_eq!(sources.add("fs-core-value", "https://github.com/FreeSynergy-Net/fs-core-registry"), Ok(()));
+    assert_eq!(sources.add("fs-core-value", "https://github.com/FreeSynergy-Net/other"), Err(Refusal::CrateSourceTaken));
+    assert_eq!(sources.add("fs-core-value", "https://github.com/FreeSynergy-Net/fs-core-registry"), Err(Refusal::CrateSourceTaken));
+    assert_eq!(sources.repository_of("fs-core-value"), Some("https://github.com/FreeSynergy-Net/fs-core-registry"));
+    assert_eq!(sources.repository_of("fs-other"), None);
+}
+
+#[test]
+fn a_pinned_owner_names_its_repository() {
+    assert_eq!(check_owner(true, None), Err(Refusal::OwnerNeedsRepository));
+    assert_eq!(check_owner(true, Some("")), Err(Refusal::OwnerNeedsRepository));
+    assert_eq!(check_owner(true, Some("fs-core-registry")), Ok(()));
+    assert_eq!(check_owner(false, None), Ok(()));
+}
+
+#[test]
+fn refusal_codes_are_distinct() {
+    let all = [
+        Refusal::StateBackward, Refusal::ReleaseFixed, Refusal::DigestForm, Refusal::PinTargetMissing,
+        Refusal::PinTargetBoth, Refusal::CommitForm, Refusal::CrateSourceTaken, Refusal::OwnerNeedsRepository,
+    ];
+    let mut codes: Vec<_> = all.iter().map(|refusal| refusal.code()).collect();
+    codes.sort_unstable();
+    codes.dedup();
+    assert_eq!(codes.len(), all.len());
+}
