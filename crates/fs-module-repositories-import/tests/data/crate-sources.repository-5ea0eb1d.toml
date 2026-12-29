@@ -1,0 +1,301 @@
+# Crate source allow-list (data, read by scripts/verify-crate-attestations.sh at the reviewed revision of THIS repository, never from downloaded data).
+# One entry per crate name of the NEW line (class "attested"): the ONE repository whose release workflow may attest that crate. The verifier requires that the
+# attestation names exactly this repository (sourceRepositoryURI) and the tag v<version> of the crate (sourceRepositoryRef refs/tags/v<version>); a crate name
+# that is not listed here is refused. A name that also has imported old versions (data/crate-import.toml) may be listed here: every attested version of it must then be strictly higher than every imported one (scripts/verify-crate-attestations.sh).
+# The real content comes from fs-tool-release (a signed list: crate name, repository, tag, signer commit); until that producer exists this file is edited by a
+# reviewed commit of this repository. It lists only crates whose repository a reviewed head named: with no entry for a crate, no attested crate of that name passes.
+#
+# [[crate]]
+# name = "fs-example"
+# repository = "https://github.com/FreeSynergy-Net/fs-example"
+
+[[crate]]
+name = "fs-core-code"
+repository = "https://github.com/FreeSynergy-Net/fs-core-registry"
+
+[[crate]]
+name = "fs-core-command"
+repository = "https://github.com/FreeSynergy-Net/fs-core-registry"
+
+[[crate]]
+name = "fs-core-registry"
+repository = "https://github.com/FreeSynergy-Net/fs-core-registry"
+
+[[crate]]
+name = "fs-core-time"
+repository = "https://github.com/FreeSynergy-Net/fs-core-registry"
+
+[[crate]]
+name = "fs-core-value"
+repository = "https://github.com/FreeSynergy-Net/fs-core-registry"
+
+[[crate]]
+name = "fs-core-object-text"
+repository = "https://github.com/FreeSynergy-Net/fs-core-object"
+
+[[crate]]
+name = "fs-core-object-text-icu"
+repository = "https://github.com/FreeSynergy-Net/fs-core-object"
+
+[[crate]]
+name = "fs-object"
+repository = "https://github.com/FreeSynergy-Net/fs-core-object"
+
+[[crate]]
+name = "fs-objects"
+repository = "https://github.com/FreeSynergy-Net/fs-core-object"
+
+[[crate]]
+name = "fs-format-targz"
+repository = "https://github.com/FreeSynergy-Net/fs-format-targz"
+
+[[crate]]
+name = "fs-os-linux"
+repository = "https://github.com/FreeSynergy-Net/fs-os-linux"
+
+# The released 0.1.0 of fs-connection-contract is an attested release in the index: its line stays, with the repository as it was at the tag, so that the publish check of every crate of the tree keeps passing.
+[[crate]]
+name = "fs-connection-contract"
+repository = "https://github.com/FreeSynergy-Net/fs-connection-root"
+
+[[crate]]
+name = "fs-core-connections"
+repository = "https://github.com/FreeSynergy-Net/fs-core-connections"
+
+[[crate]]
+name = "fs-object-stylesheet"
+repository = "https://github.com/FreeSynergy-Net/fs-object-stylesheet"
+
+[[crate]]
+name = "fs-object-raster"
+repository = "https://github.com/FreeSynergy-Net/fs-object-raster"
+
+[[crate]]
+name = "fs-module-repository-kinds"
+repository = "https://github.com/FreeSynergy-Net/fs-module-repositories"
+
+[[crate]]
+name = "fs-module-repository-signed"
+repository = "https://github.com/FreeSynergy-Net/fs-module-repositories"
+
+[[crate]]
+name = "fs-format-tuf"
+repository = "https://github.com/FreeSynergy-Net/fs-format-tuf"
+
+[[crate]]
+name = "fs-format-appstream"
+repository = "https://github.com/FreeSynergy-Net/fs-format-appstream"
+
+[[crate]]
+name = "fs-core-format"
+repository = "https://github.com/FreeSynergy-Net/fs-core-format"
+
+[[crate]]
+name = "fs-format-fsp"
+repository = "https://github.com/FreeSynergy-Net/fs-format-fsp"
+
+[[crate]]
+name = "fs-module-git"
+repository = "https://github.com/FreeSynergy-Net/fs-module-git"
+
+[[crate]]
+name = "fs-git-service"
+repository = "https://github.com/FreeSynergy-Net/fs-module-git"
+
+[[crate]]
+name = "fs-format-toml"
+repository = "https://github.com/FreeSynergy-Net/fs-format-toml"
+
+[[crate]]
+name = "fs-format-synonyms"
+repository = "https://github.com/FreeSynergy-Net/fs-format-synonyms"
+
+[[crate]]
+name = "fs-format-target"
+repository = "https://github.com/FreeSynergy-Net/fs-format-target"
+
+[[crate]]
+name = "fs-format-command-line"
+repository = "https://github.com/FreeSynergy-Net/fs-format-command-line"
+
+[[crate]]
+name = "fs-format-mcp"
+repository = "https://github.com/FreeSynergy-Net/fs-format-mcp"
+
+[[crate]]
+name = "fs-format-commonmark-links"
+repository = "https://github.com/FreeSynergy-Net/fs-format-commonmark"
+
+[[crate]]
+name = "fs-format-html"
+repository = "https://github.com/FreeSynergy-Net/fs-format-html"
+
+[[crate]]
+name = "fs-object-path"
+repository = "https://github.com/FreeSynergy-Net/fs-object-path"
+
+[[crate]]
+name = "fs-format-css"
+repository = "https://github.com/FreeSynergy-Net/fs-format-css"
+
+[[crate]]
+name = "fs-core-os"
+repository = "https://github.com/FreeSynergy-Net/fs-core-os"
+
+[[crate]]
+name = "fs-os-unix-peer"
+repository = "https://github.com/FreeSynergy-Net/fs-os-unix"
+
+[[crate]]
+name = "fs-connection-local-contract"
+repository = "https://github.com/FreeSynergy-Net/fs-connection-local"
+
+[[crate]]
+name = "fs-connection-local"
+repository = "https://github.com/FreeSynergy-Net/fs-connection-local"
+
+[[crate]]
+name = "fs-object-shortcut"
+repository = "https://github.com/FreeSynergy-Net/fs-object-shortcut"
+
+[[crate]]
+name = "fs-workflow-act"
+repository = "https://github.com/FreeSynergy-Net/fs-module-workflow"
+
+[[crate]]
+name = "fs-workflow-act-client"
+repository = "https://github.com/FreeSynergy-Net/fs-module-workflow"
+
+[[crate]]
+name = "fs-workflow-act-handler"
+repository = "https://github.com/FreeSynergy-Net/fs-module-workflow"
+
+[[crate]]
+name = "fs-workflow-door-bridge"
+repository = "https://github.com/FreeSynergy-Net/fs-module-workflow"
+
+[[crate]]
+name = "fs-workflow-maker"
+repository = "https://github.com/FreeSynergy-Net/fs-module-workflow"
+
+[[crate]]
+name = "fs-workflow-mcp"
+repository = "https://github.com/FreeSynergy-Net/fs-module-workflow"
+
+[[crate]]
+name = "fs-workflow-notation"
+repository = "https://github.com/FreeSynergy-Net/fs-module-workflow"
+
+[[crate]]
+name = "fs-workflow-plan"
+repository = "https://github.com/FreeSynergy-Net/fs-module-workflow"
+
+[[crate]]
+name = "fs-workflow-programs"
+repository = "https://github.com/FreeSynergy-Net/fs-module-workflow"
+
+[[crate]]
+name = "fs-workflow-programs-handler"
+repository = "https://github.com/FreeSynergy-Net/fs-module-workflow"
+
+[[crate]]
+name = "fs-workflow-runlog-host"
+repository = "https://github.com/FreeSynergy-Net/fs-module-workflow"
+
+[[crate]]
+name = "fs-workflow-runner"
+repository = "https://github.com/FreeSynergy-Net/fs-module-workflow"
+
+[[crate]]
+name = "fs-workflow-starter"
+repository = "https://github.com/FreeSynergy-Net/fs-module-workflow"
+
+[[crate]]
+name = "fs-door-client"
+repository = "https://github.com/FreeSynergy-Net/fs-module-door"
+
+[[crate]]
+name = "fs-door-guard"
+repository = "https://github.com/FreeSynergy-Net/fs-module-door"
+
+[[crate]]
+name = "fs-door-keys"
+repository = "https://github.com/FreeSynergy-Net/fs-module-door"
+
+[[crate]]
+name = "fs-door-plan-key"
+repository = "https://github.com/FreeSynergy-Net/fs-module-door"
+
+[[crate]]
+name = "fs-door-service"
+repository = "https://github.com/FreeSynergy-Net/fs-module-door"
+
+[[crate]]
+name = "fs-door-session"
+repository = "https://github.com/FreeSynergy-Net/fs-module-door"
+
+[[crate]]
+name = "fs-door-signing"
+repository = "https://github.com/FreeSynergy-Net/fs-module-door"
+
+[[crate]]
+name = "fs-door-wiring"
+repository = "https://github.com/FreeSynergy-Net/fs-module-door"
+
+[[crate]]
+name = "fs-packages-install-plan"
+repository = "https://github.com/FreeSynergy-Net/fs-module-packages"
+
+[[crate]]
+name = "fs-operator-signature-tuf"
+repository = "https://github.com/FreeSynergy-Net/fs-operator-signature"
+
+[[crate]]
+name = "fs-format-package-catalog"
+repository = "https://github.com/FreeSynergy-Net/fs-format-package-catalog"
+
+[[crate]]
+name = "fs-operator-guard"
+repository = "https://github.com/FreeSynergy-Net/fs-operator-guard"
+
+# The crates of the plural object wave (one repository, one tag). The old names fs-object, fs-objects, fs-core-object-text and fs-core-object-text-icu keep their lines above only for their attested 0.9.0 releases (repository as at the tag); no new version comes in through them.
+
+[[crate]]
+name = "fs-core-objects"
+repository = "https://github.com/FreeSynergy-Net/fs-core-objects"
+
+[[crate]]
+name = "fs-core-objects-store"
+repository = "https://github.com/FreeSynergy-Net/fs-core-objects"
+
+[[crate]]
+name = "fs-core-objects-kit"
+repository = "https://github.com/FreeSynergy-Net/fs-core-objects"
+
+[[crate]]
+name = "fs-core-objects-host"
+repository = "https://github.com/FreeSynergy-Net/fs-core-objects"
+
+[[crate]]
+name = "fs-core-objects-text"
+repository = "https://github.com/FreeSynergy-Net/fs-core-objects"
+
+[[crate]]
+name = "fs-core-objects-content-disk"
+repository = "https://github.com/FreeSynergy-Net/fs-core-objects"
+
+[[crate]]
+name = "fs-connection-local-serve"
+repository = "https://github.com/FreeSynergy-Net/fs-core-objects"
+
+[[crate]]
+name = "fs-format-mf2"
+repository = "https://github.com/FreeSynergy-Net/fs-core-objects"
+
+[[crate]]
+name = "fs-core-characters"
+repository = "https://github.com/FreeSynergy-Net/fs-core-registry"
+
+[[crate]]
+name = "fs-core-operators"
+repository = "https://github.com/FreeSynergy-Net/fs-core-operators"

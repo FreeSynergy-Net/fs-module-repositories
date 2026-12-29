@@ -14,7 +14,7 @@ include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE-*"]
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 toml = { version = "0.9", default-features = false, features = ["parse", "serde", "std"] }
-fs-core-registry = { version = "0.1.0", registry = "freesynergy" }
+fs-core-registry = { version = "0.4.0", registry = "freesynergy" }
 
 [lints.rust]
 unsafe_code = "forbid"

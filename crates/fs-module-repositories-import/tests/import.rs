@@ -191,3 +191,30 @@ fn a_pin_is_listed_once() {
         ImportRefused::Duplicate("FS_X".into())
     );
 }
+
+// The two real files, copied at a pinned commit: the file of the Repository repository at 5ea0eb1d (its allow list of crate sources) and the
+// pinned-owners file of the old tool at 54912ab2 (only its change note is replaced by one neutral line). They must keep reading.
+const REAL_SOURCES: &str = include_str!("data/crate-sources.repository-5ea0eb1d.toml");
+const REAL_PINS: &str = include_str!("data/crate-owners-pinned.tool-54912ab2.toml");
+
+#[test]
+fn the_real_crate_sources_file_reads() {
+    let lines = read_crate_sources(REAL_SOURCES).unwrap();
+    assert_eq!(lines.len(), 72);
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.crate_name == "fs-core-operators")
+    );
+}
+
+#[test]
+fn the_real_pinned_owners_file_reads() {
+    let pins = read_pinned_owners(REAL_PINS).unwrap();
+    assert_eq!(pins.len(), 87);
+    assert!(
+        pins.iter()
+            .any(|pin| pin.crate_name == "fs-connection-contract"
+                && pin.repository == "FreeSynergy-Net/fs-core-connections")
+    );
+}
