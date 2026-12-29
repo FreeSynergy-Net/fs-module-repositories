@@ -1,4 +1,6 @@
 //! The digest and commit id forms.
+//!
+//! Pattern: Specification (a value built only through its check).
 
 use crate::Refusal;
 

@@ -1,4 +1,6 @@
 //! The release state line.
+//!
+//! Pattern: State (an ordered line of states that only moves forward).
 
 use crate::Refusal;
 

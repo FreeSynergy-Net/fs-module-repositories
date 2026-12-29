@@ -1,4 +1,6 @@
 //! The pinned crate owner.
+//!
+//! Pattern: Specification (one check function).
 
 use crate::Refusal;
 

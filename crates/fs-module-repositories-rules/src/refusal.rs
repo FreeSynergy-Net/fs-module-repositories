@@ -1,4 +1,6 @@
 //! Why a write is refused.
+//!
+//! Pattern: Value object (a closed set of refusals with stable codes).
 
 /// The reason a rule refused a write; the code is stable.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

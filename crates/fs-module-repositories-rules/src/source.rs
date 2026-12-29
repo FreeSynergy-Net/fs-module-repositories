@@ -1,4 +1,6 @@
 //! One source repository per crate name.
+//!
+//! Pattern: Registry (one map, one entry per crate name).
 
 use std::collections::BTreeMap;
 

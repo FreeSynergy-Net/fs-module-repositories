@@ -1,4 +1,6 @@
 //! The target of a pin.
+//!
+//! Pattern: Specification (a value built only through its check; a sum type of the two targets).
 
 use crate::{Refusal, check_commit};
 
