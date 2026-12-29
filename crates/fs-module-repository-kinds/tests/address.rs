@@ -304,3 +304,27 @@ fn a_fragment_is_refused_so_a_stored_address_passes_the_connection_endpoint() {
         assert_eq!(internet(text), Err("address-fragment"), "{text}");
     }
 }
+
+#[test]
+fn a_port_is_written_as_a_number_and_a_v6_literal_in_its_compressed_form() {
+    assert_eq!(
+        internet("https://example.org:0080/x")
+            .expect("an address")
+            .as_str(),
+        "https://example.org:80/x"
+    );
+    assert_eq!(
+        internet("https://example.org:00080/x").expect("an address"),
+        internet("https://example.org:80/x").expect("an address")
+    );
+    assert_eq!(
+        internet("https://[2606:4700:0000:0000:0000:0000:0000:1111]/x")
+            .expect("an address")
+            .as_str(),
+        "https://[2606:4700::1111]/x"
+    );
+    assert_eq!(
+        internet("https://[2606:4700:4700::1111]/x").expect("an address"),
+        internet("https://[2606:4700:4700:0:0:0:0:1111]/x").expect("an address")
+    );
+}

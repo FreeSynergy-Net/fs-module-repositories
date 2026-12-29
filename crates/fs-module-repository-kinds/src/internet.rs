@@ -59,9 +59,10 @@ pub(crate) fn canonical_internet(text: &str, scheme: Scheme) -> String {
         return canonical;
     };
     let host = host.to_ascii_lowercase();
-    if host.contains(':') {
+    if let Ok(v6) = host.parse::<std::net::Ipv6Addr>() {
+        // one spelling of a v6 literal: the compressed form the standard type writes
         canonical.push('[');
-        canonical.push_str(&host);
+        canonical.push_str(&v6.to_string());
         canonical.push(']');
     } else {
         canonical.push_str(host.strip_suffix('.').unwrap_or(&host));
@@ -70,9 +71,12 @@ pub(crate) fn canonical_internet(text: &str, scheme: Scheme) -> String {
         Scheme::Https => "443",
         Scheme::Ssh => "22",
     };
-    if let Some(port) = port.filter(|port| port.trim_start_matches('0') != default_port) {
-        canonical.push(':');
-        canonical.push_str(port);
+    // `check_internet` accepted the port, so it is a number up to 65535; it is written as the number (no leading zeros)
+    if let Some(port) = port.and_then(|port| port.parse::<u16>().ok()) {
+        if port.to_string() != default_port {
+            canonical.push(':');
+            canonical.push_str(&port.to_string());
+        }
     }
     canonical.push_str(tail);
     canonical
