@@ -1,0 +1,96 @@
+# Source of the Repositories module sheet: the release, its assets, the pin, the crate source and the crate owner as DATA on the object layer
+# (design: the plan "environment from the tool", job 3; shapes by Advisor 2, 29.12.2026). Built beside the old tool and UNUSED: nothing reads these kinds
+# until the tool is dissolved. CLASS: security (the kinds feed the land gate and the signing); AI ceiling `read` on every kind.
+# Not here (cards in CHECKLIST.md): the rows that need code (state forward only, a published release immutable, digest format, a pin names exactly one of
+# commit and version, crate source unique per crate name, a write outside the guard word refused) live in a natives crate of this module; the TOML import
+# of the old crate-sources and crate-owners lists is a later head.
+module = "repositories"
+contract = "repositories"
+contract_version = "0.1.0"
+scope = "own-contract"
+form_source_level = 2
+provides = ["releases", "release-assets", "pins", "crate-sources", "crate-owners"]
+commands = []
+requires = [{ "module" = "person", "required" = true, "at_least" = "0.6.3" }]
+
+# A release of a repository: one annotated tag, one signed state line. States go forward only: draft -> signed -> published -> yanked. A yank is a state, never a delete.
+[[kinds]]
+kind = "releases"
+object = "Release"
+names = "version"
+label = "repositories.release"
+ai_access = "read"
+sets = [{ "set" = "records", "version" = 1 }]
+field = [
+  { name = "repository", basic = "reference", target = "Repository", required = true, label = "repositories.release.repository" },
+  { name = "version", basic = "text", required = true, label = "repositories.release.version" },
+  { name = "tag", basic = "text", required = true, label = "repositories.release.tag" },
+  { name = "tagCommit", basic = "text", required = true, label = "repositories.release.tag-commit" },
+  { name = "notes", basic = "text", label = "repositories.release.notes" },
+  { name = "signer", basic = "reference", target = "Key", label = "repositories.release.signer" },
+  { name = "attestationRun", basic = "text", label = "repositories.release.attestation-run" },
+  { name = "attestationTime", basic = "dateTime", label = "repositories.release.attestation-time" },
+  { name = "state", basic = "choice", choices = ["draft", "signed", "published", "yanked"], required = true, label = "repositories.release.state" },
+]
+
+# One file of a release: its digest and its signature.
+[[kinds]]
+kind = "release-assets"
+object = "ReleaseAsset"
+names = "name"
+label = "repositories.asset"
+ai_access = "read"
+sets = [{ "set" = "records", "version" = 1 }]
+field = [
+  { name = "release", basic = "reference", target = "Release", required = true, read_only = true, label = "repositories.asset.release" },
+  { name = "name", basic = "text", required = true, label = "repositories.asset.name" },
+  { name = "mediaType", basic = "text", required = true, label = "repositories.asset.media-type" },
+  { name = "size", basic = "text", required = true, label = "repositories.asset.size" },
+  { name = "digest", basic = "text", required = true, label = "repositories.asset.digest" },
+  { name = "signature", basic = "text", label = "repositories.asset.signature" },
+]
+
+# A pin: a file of one repository (the holder) that names a target at a commit OR a version, never both. History = the revisions of the record.
+[[kinds]]
+kind = "pins"
+object = "Pin"
+names = "target"
+label = "repositories.pin"
+ai_access = "read"
+sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
+field = [
+  { name = "holder", basic = "reference", target = "Repository", required = true, label = "repositories.pin.holder" },
+  { name = "place", basic = "text", required = true, label = "repositories.pin.place" },
+  { name = "pinKind", basic = "choice", choices = ["crate", "workflow", "action", "toolchain"], required = true, label = "repositories.pin.kind" },
+  { name = "target", basic = "reference", target = "Repository", required = true, label = "repositories.pin.target" },
+  { name = "targetName", basic = "text", label = "repositories.pin.target-name" },
+  { name = "commit", basic = "text", label = "repositories.pin.commit" },
+  { name = "version", basic = "text", label = "repositories.pin.version" },
+]
+
+# The ONE repository that may release a crate (the allow list of crate sources). Unique per crate name.
+[[kinds]]
+kind = "crate-sources"
+object = "CrateSource"
+names = "crate"
+label = "repositories.crate-source"
+ai_access = "read"
+sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
+field = [
+  { name = "crate", basic = "text", required = true, label = "repositories.crate-source.crate" },
+  { name = "repository", basic = "reference", target = "Repository", required = true, label = "repositories.crate-source.repository" },
+]
+
+# Who owns a crate, and whether the owner is pinned.
+[[kinds]]
+kind = "crate-owners"
+object = "CrateOwner"
+names = "crate"
+label = "repositories.crate-owner"
+ai_access = "read"
+sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
+field = [
+  { name = "crate", basic = "text", required = true, label = "repositories.crate-owner.crate" },
+  { name = "owner", basic = "reference", target = "Person", required = true, label = "repositories.crate-owner.owner" },
+  { name = "pinned", basic = "flag", label = "repositories.crate-owner.pinned" },
+]
