@@ -1,0 +1,19 @@
+//! `fs-module-repositories-natives`: the words of the repositories module that write its records through the object host. The kinds,
+//! fields and texts are data in `sheet/commands.toml`; the checks are in `fs-module-repositories-rules`.
+//!
+//! Pattern: Capability (the module key of the host) over the rules crate; first head: the module name only, the words follow.
+
+#![deny(missing_docs)]
+#![warn(clippy::pedantic)]
+
+/// The name of the module: the prefix of its kinds in the host and the key of its sheet.
+pub const MODULE: &str = "repositories";
+
+/// The kinds of the module sheet, by their sheet keys.
+pub const KINDS: [&str; 5] = [
+    "releases",
+    "release-assets",
+    "pins",
+    "crate-sources",
+    "crate-owners",
+];
