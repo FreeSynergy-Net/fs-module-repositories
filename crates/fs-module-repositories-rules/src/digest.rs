@@ -7,7 +7,10 @@ use crate::Refusal;
 pub struct Digest(String);
 
 fn is_hex(text: &str, len: usize) -> bool {
-    text.len() == len && text.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+    text.len() == len
+        && text
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
 impl Digest {
@@ -34,5 +37,9 @@ impl Digest {
 /// # Errors
 /// `CommitForm` otherwise.
 pub fn check_commit(text: &str) -> Result<(), Refusal> {
-    if is_hex(text, 40) || is_hex(text, 64) { Ok(()) } else { Err(Refusal::CommitForm) }
+    if is_hex(text, 40) || is_hex(text, 64) {
+        Ok(())
+    } else {
+        Err(Refusal::CommitForm)
+    }
 }

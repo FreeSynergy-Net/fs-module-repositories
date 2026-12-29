@@ -30,7 +30,9 @@ impl ReleaseState {
     /// The state of a sheet word, or none.
     #[must_use]
     pub fn from_word(word: &str) -> Option<Self> {
-        [Self::Draft, Self::Signed, Self::Published, Self::Yanked].into_iter().find(|state| state.word() == word)
+        [Self::Draft, Self::Signed, Self::Published, Self::Yanked]
+            .into_iter()
+            .find(|state| state.word() == word)
     }
 
     /// Whether the release's fields are fixed (published or yanked).
@@ -44,7 +46,11 @@ impl ReleaseState {
     /// # Errors
     /// `StateBackward` when `next` is not after `self`.
     pub fn advance(self, next: Self) -> Result<Self, Refusal> {
-        if next > self { Ok(next) } else { Err(Refusal::StateBackward) }
+        if next > self {
+            Ok(next)
+        } else {
+            Err(Refusal::StateBackward)
+        }
     }
 
     /// Whether a field of the release may change while it is in this state (a fixed release refuses every field write; only `advance` may act).
@@ -52,6 +58,10 @@ impl ReleaseState {
     /// # Errors
     /// `ReleaseFixed` when the release is published or yanked.
     pub const fn may_edit_fields(self) -> Result<(), Refusal> {
-        if self.is_fixed() { Err(Refusal::ReleaseFixed) } else { Ok(()) }
+        if self.is_fixed() {
+            Err(Refusal::ReleaseFixed)
+        } else {
+            Ok(())
+        }
     }
 }

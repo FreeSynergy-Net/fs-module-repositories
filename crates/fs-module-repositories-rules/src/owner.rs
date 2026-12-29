@@ -7,5 +7,9 @@ use crate::Refusal;
 /// # Errors
 /// `OwnerNeedsRepository` when `pinned` and the repository is missing or empty.
 pub fn check_owner(pinned: bool, repository: Option<&str>) -> Result<(), Refusal> {
-    if pinned && repository.is_none_or(str::is_empty) { Err(Refusal::OwnerNeedsRepository) } else { Ok(()) }
+    if pinned && repository.is_none_or(str::is_empty) {
+        Err(Refusal::OwnerNeedsRepository)
+    } else {
+        Ok(())
+    }
 }

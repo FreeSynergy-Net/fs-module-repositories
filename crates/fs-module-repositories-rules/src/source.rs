@@ -25,7 +25,8 @@ impl CrateSources {
         if self.by_crate.contains_key(crate_name) {
             return Err(Refusal::CrateSourceTaken);
         }
-        self.by_crate.insert(crate_name.to_owned(), repository.to_owned());
+        self.by_crate
+            .insert(crate_name.to_owned(), repository.to_owned());
         Ok(())
     }
 
