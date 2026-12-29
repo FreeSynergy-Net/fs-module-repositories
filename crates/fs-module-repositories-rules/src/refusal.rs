@@ -8,6 +8,8 @@
 pub enum Refusal {
     /// The state does not follow on from the current one (states go forward only).
     StateBackward,
+    /// The state is later than the next one (a step was skipped).
+    StateSkipped,
     /// The release is published or yanked: its fields are fixed.
     ReleaseFixed,
     /// The digest is not `sha256:` and 64 lowercase hex digits.
@@ -16,6 +18,8 @@ pub enum Refusal {
     PinTargetMissing,
     /// A pin names both a commit and a version.
     PinTargetBoth,
+    /// A version is not a semantic version (MAJOR.MINOR.PATCH, optional pre-release and build parts).
+    VersionForm,
     /// A commit id is not 40 or 64 lowercase hex digits.
     CommitForm,
     /// The crate already has a source repository.
@@ -30,6 +34,8 @@ impl Refusal {
     pub const fn code(self) -> &'static str {
         match self {
             Self::StateBackward => "release-state-backward",
+            Self::StateSkipped => "release-state-skipped",
+            Self::VersionForm => "version-form",
             Self::ReleaseFixed => "release-fixed",
             Self::DigestForm => "digest-form",
             Self::PinTargetMissing => "pin-target-missing",

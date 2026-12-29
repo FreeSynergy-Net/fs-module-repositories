@@ -12,6 +12,7 @@ mod pin;
 mod refusal;
 mod source;
 mod state;
+mod version;
 
 pub use digest::{Digest, check_commit};
 pub use owner::check_owner;
@@ -19,3 +20,4 @@ pub use pin::PinTarget;
 pub use refusal::Refusal;
 pub use source::CrateSources;
 pub use state::ReleaseState;
+pub use version::check_version;

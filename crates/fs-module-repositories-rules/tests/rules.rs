@@ -99,6 +99,43 @@ fn a_pin_names_a_commit_or_a_version() {
 }
 
 #[test]
+fn a_pin_version_is_semantic() {
+    for good in ["0.4.0", "1.2.3-rc.1", "1.2.3+build.5", "1.0.0-alpha-1+x.y"] {
+        assert!(PinTarget::from_fields(None, Some(good)).is_ok(), "{good}");
+    }
+    for bad in [
+        "1.2", "1.2.3.4", "01.2.3", "1.2.3-", "1.2.3-01", "1.2.3+", "v1.2.3", "1.2.x", "main",
+    ] {
+        assert_eq!(
+            PinTarget::from_fields(None, Some(bad)),
+            Err(Refusal::VersionForm),
+            "{bad}"
+        );
+    }
+}
+
+#[test]
+fn a_crate_name_is_one_name_by_cargo_rules() {
+    let mut sources = CrateSources::new();
+    assert_eq!(
+        sources.add("fs_core-Value", "https://example.org/a"),
+        Ok(())
+    );
+    assert_eq!(
+        sources.add("FS-CORE-VALUE", "https://example.org/b"),
+        Err(Refusal::CrateSourceTaken)
+    );
+    assert_eq!(
+        sources.add("fs-core_value", "https://example.org/b"),
+        Err(Refusal::CrateSourceTaken)
+    );
+    assert_eq!(
+        sources.repository_of("fs-core-value"),
+        Some("https://example.org/a")
+    );
+}
+
+#[test]
 fn a_crate_has_one_source() {
     let mut sources = CrateSources::new();
     assert_eq!(
