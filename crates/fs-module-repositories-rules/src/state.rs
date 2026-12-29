@@ -43,15 +43,23 @@ impl ReleaseState {
         matches!(self, Self::Published | Self::Yanked)
     }
 
-    /// The move from `self` to `next`: only forward; staying where it is counts as a move that changes nothing and is refused.
+    /// The move from `self` to `next`: only to the very next state (draft, signed, published, yanked); no step is skipped, none repeated, none taken back.
     ///
     /// # Errors
-    /// `StateBackward` when `next` is not after `self`.
+    /// `StateBackward` when `next` is not after `self`, `StateSkipped` when it is later than the very next state.
     pub fn advance(self, next: Self) -> Result<Self, Refusal> {
-        if next > self {
+        let following = match self {
+            Self::Draft => Some(Self::Signed),
+            Self::Signed => Some(Self::Published),
+            Self::Published => Some(Self::Yanked),
+            Self::Yanked => None,
+        };
+        if next <= self {
+            Err(Refusal::StateBackward)
+        } else if following == Some(next) {
             Ok(next)
         } else {
-            Err(Refusal::StateBackward)
+            Err(Refusal::StateSkipped)
         }
     }
 

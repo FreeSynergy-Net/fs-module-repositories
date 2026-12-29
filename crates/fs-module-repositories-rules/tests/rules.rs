@@ -11,8 +11,28 @@ fn the_state_line_goes_forward_only() {
         Ok(ReleaseState::Signed)
     );
     assert_eq!(
-        ReleaseState::Draft.advance(ReleaseState::Yanked),
+        ReleaseState::Signed.advance(ReleaseState::Published),
+        Ok(ReleaseState::Published)
+    );
+    assert_eq!(
+        ReleaseState::Published.advance(ReleaseState::Yanked),
         Ok(ReleaseState::Yanked)
+    );
+    assert_eq!(
+        ReleaseState::Draft.advance(ReleaseState::Published),
+        Err(Refusal::StateSkipped)
+    );
+    assert_eq!(
+        ReleaseState::Draft.advance(ReleaseState::Yanked),
+        Err(Refusal::StateSkipped)
+    );
+    assert_eq!(
+        ReleaseState::Signed.advance(ReleaseState::Yanked),
+        Err(Refusal::StateSkipped)
+    );
+    assert_eq!(
+        ReleaseState::Yanked.advance(ReleaseState::Yanked),
+        Err(Refusal::StateBackward)
     );
     assert_eq!(
         ReleaseState::Published.advance(ReleaseState::Signed),
@@ -178,6 +198,8 @@ fn a_pinned_owner_names_its_repository() {
 fn refusal_codes_are_distinct() {
     let all = [
         Refusal::StateBackward,
+        Refusal::StateSkipped,
+        Refusal::VersionForm,
         Refusal::ReleaseFixed,
         Refusal::DigestForm,
         Refusal::PinTargetMissing,
