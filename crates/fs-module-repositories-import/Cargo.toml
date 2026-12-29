@@ -1,7 +1,7 @@
 [package]
 name = "fs-module-repositories-import"
 description = "FreeSynergy repositories module import: reads the two lists of the old tool (crate sources, pinned crate owners) into the values the kinds crate-source and crate-owner are written from; nothing is stored here"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
