@@ -23,9 +23,14 @@ fn every_flag_has_its_own_name() {
     let all = facts_of(Observed {
         security_listed: true,
         frozen: true,
+        only_docs: true,
         only_checklist: true,
+        only_format: true,
+        only_pins: true,
+        code: true,
+        loosens_test: true,
+        touches_gate: true,
         tag_asked: true,
-        new_repository: true,
     });
-    assert_eq!(all.len(), 5);
+    assert_eq!(all.len(), 10);
 }

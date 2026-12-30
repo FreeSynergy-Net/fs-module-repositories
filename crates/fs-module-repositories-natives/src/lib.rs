@@ -13,7 +13,8 @@ mod release;
 
 pub use advance::{TagGate, advance_release};
 pub use facts::{
-    FROZEN, NEW_REPOSITORY, ONLY_CHECKLIST, Observed, SECURITY_LISTED, TAG_ASKED, facts_of,
+    CODE, FROZEN, LOOSENS_TEST, ONLY_CHECKLIST, ONLY_DOCS, ONLY_FORMAT, ONLY_PINS, Observed,
+    SECURITY_LISTED, TAG_ASKED, TOUCHES_GATE, facts_of,
 };
 pub use records::{create_asset, create_crate_owner, create_crate_source, create_pin};
 pub use release::{CreateFault, create_release};

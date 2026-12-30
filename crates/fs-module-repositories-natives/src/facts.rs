@@ -1,48 +1,74 @@
 //! The facts of a head, as the names the review rules of the decisions module ask for.
 //!
 //! This module hands in FACTS (what is true of the head) and never a class or a verdict: the decisions module decides. Every fact has ONE
-//! source: the guard kinds say whether the repository is on the security list or frozen, the git side says which files changed, the release
-//! and pin records say whether a tag is asked and whether the repository is new.
+//! source: the guard kinds say whether the repository is on the security list or frozen; the git side says which files changed and whether a
+//! test is loosened or a gate touched; the release records say whether a tag is asked.
 //!
 //! Pattern: Value object (a closed set of fact names built from plain observations).
 
 use std::collections::BTreeSet;
 
-/// The fact: the repository is on the security list (a guard kind says so).
-pub const SECURITY_LISTED: &str = "security-list";
-/// The fact: the repository is frozen (a guard kind says so).
-pub const FROZEN: &str = "frozen";
-/// The fact: the head changes checklist files only (the git side says so).
+/// The head changes documentation files only (the git side).
+pub const ONLY_DOCS: &str = "only-docs";
+/// The head changes checklist files only (the git side).
 pub const ONLY_CHECKLIST: &str = "only-checklist";
-/// The fact: a tag is asked at this head (a release record in the state `signed` names it).
+/// The head changes format data files only (the git side).
+pub const ONLY_FORMAT: &str = "only-format";
+/// The head changes pin lines only (the git side).
+pub const ONLY_PINS: &str = "only-pins";
+/// The head changes code (the git side).
+pub const CODE: &str = "code";
+/// The repository is on the security list (a guard kind).
+pub const SECURITY_LISTED: &str = "security-list";
+/// The repository is frozen (a guard kind).
+pub const FROZEN: &str = "frozen";
+/// The head loosens a test (the git side).
+pub const LOOSENS_TEST: &str = "loosens-test";
+/// The head touches a gate (the git side).
+pub const TOUCHES_GATE: &str = "touches-gate";
+/// A tag is asked at this head (a release record in the state `signed` names it).
 pub const TAG_ASKED: &str = "tag-asked";
-/// The fact: the repository has no release yet.
-pub const NEW_REPOSITORY: &str = "new-repository";
 
 /// What is observed about a head. Each flag is read from its one source by the caller of this module.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[allow(clippy::struct_excessive_bools)]
 pub struct Observed {
-    /// A guard kind lists the repository as a security repository.
-    pub security_listed: bool,
-    /// A guard kind lists the repository as frozen.
-    pub frozen: bool,
-    /// The head changes checklist files only.
+    /// Documentation files only.
+    pub only_docs: bool,
+    /// Checklist files only.
     pub only_checklist: bool,
+    /// Format data files only.
+    pub only_format: bool,
+    /// Pin lines only.
+    pub only_pins: bool,
+    /// Code changes.
+    pub code: bool,
+    /// The repository is on the security list.
+    pub security_listed: bool,
+    /// The repository is frozen.
+    pub frozen: bool,
+    /// A test is loosened.
+    pub loosens_test: bool,
+    /// A gate is touched.
+    pub touches_gate: bool,
     /// A release record at this tag commit is in the state `signed`.
     pub tag_asked: bool,
-    /// The repository has no release record yet.
-    pub new_repository: bool,
 }
 
 /// The fact names that hold for `observed`, in the form the decision operator reads.
 #[must_use]
 pub fn facts_of(observed: Observed) -> BTreeSet<String> {
     [
+        (observed.only_docs, ONLY_DOCS),
+        (observed.only_checklist, ONLY_CHECKLIST),
+        (observed.only_format, ONLY_FORMAT),
+        (observed.only_pins, ONLY_PINS),
+        (observed.code, CODE),
         (observed.security_listed, SECURITY_LISTED),
         (observed.frozen, FROZEN),
-        (observed.only_checklist, ONLY_CHECKLIST),
+        (observed.loosens_test, LOOSENS_TEST),
+        (observed.touches_gate, TOUCHES_GATE),
         (observed.tag_asked, TAG_ASKED),
-        (observed.new_repository, NEW_REPOSITORY),
     ]
     .into_iter()
     .filter_map(|(holds, name)| holds.then(|| name.to_owned()))
