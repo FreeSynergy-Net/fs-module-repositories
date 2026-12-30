@@ -3,7 +3,7 @@ role = "module"
 # Source of the Repositories module sheet: the release, its assets, the pin, the crate source and the crate owner as DATA on the object layer
 # (design: the plan "environment from the tool", job 3; 29.12.2026). Built beside the old tool and UNUSED: nothing reads these kinds
 # until the tool is dissolved. CLASS: security (the kinds feed the land gate and the signing); AI ceiling `read` on every kind.
-# Every kind except `releases` has sets = []: NO generic create, update or delete word of the host is served; `releases` holds the read set only (the module reads its own state back before it moves it); every write goes through the natives of this module (card 2 of CHECKLIST.md: state forward only, published immutable, pin commit XOR version, crate source unique, guard word only).
+# Every kind except `releases` has sets = []: NO generic create, update or delete word of the host is served; `releases` holds the word set records.read only (the module reads its own state back before it moves it); every write goes through the natives of this module (card 2 of CHECKLIST.md: state forward only, published immutable, pin commit XOR version, crate source unique, guard word only).
 # Not here (cards in CHECKLIST.md): the rows that need code (state forward only, a published release immutable, digest format, a pin names exactly one of
 # commit and version, crate source unique per crate name, a write outside the guard word refused) live in a natives crate of this module; the TOML import
 # of the old crate-sources and crate-owners lists is a later head.
@@ -23,7 +23,7 @@ object = "Release"
 names = "version"
 label = "repositories.release"
 ai_access = "read"
-sets = [{ "set" = "read", "version" = 1 }]
+sets = [{ "set" = "records.read", "version" = 1 }]
 field = [
   { name = "repository", basic = "reference", target = "Repository", required = true, label = "repositories.release.repository" },
   { name = "version", basic = "text", required = true, label = "repositories.release.version" },
