@@ -6,6 +6,10 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+mod release;
+
+pub use release::{CreateFault, create_release};
+
 /// The name of the module: the prefix of its kinds in the host and the key of its sheet.
 pub const MODULE: &str = "repositories";
 
