@@ -7,7 +7,9 @@ use std::path::{Path, PathBuf};
 
 use fs_connection_local_contract::Acting;
 use fs_core_objects_kit::{Rig, call, me};
-use fs_module_repositories_natives::{create_crate_owner, create_crate_source, create_pin};
+use fs_module_repositories_natives::{
+    create_asset, create_crate_owner, create_crate_source, create_pin,
+};
 
 const NOW: i64 = 1_794_823_200_000;
 const COMMIT: &str = "0123456789abcdef0123456789abcdef01234567";
@@ -96,4 +98,32 @@ async fn a_crate_has_one_source_whatever_its_spelling() {
     let second = vec![pair("crate", "FS_CORE_VALUE"), pair("repository", &repo)];
     let taken = create_crate_source(&rig.host, &rig.key, &second, &grant, NOW + 1).await;
     assert_eq!(taken.unwrap_err().code(), "crate-source-taken");
+}
+
+#[tokio::test]
+async fn an_asset_digest_has_one_form() {
+    let (rig, repo) = rig_with_repository().await;
+    let seat = call(3, Acting::Machine, None, true);
+    let grant = seat.write().expect("writes open");
+    let media = rig
+        .host
+        .create(
+            "MediaType",
+            &[pair("title", "application/gzip")],
+            &me(8).write().expect("writes open"),
+            NOW,
+        )
+        .await
+        .expect("the stand-in media type is created")
+        .id
+        .to_string();
+    let bad = vec![
+        pair("release", &repo),
+        pair("name", "tool.tar.gz"),
+        pair("media-type", &media),
+        pair("size", "10"),
+        pair("digest", "md5:abc"),
+    ];
+    let refused = create_asset(&rig.host, &rig.key, &bad, &grant, NOW).await;
+    assert_eq!(refused.unwrap_err().code(), "digest-form");
 }

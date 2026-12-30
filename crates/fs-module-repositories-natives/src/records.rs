@@ -1,4 +1,4 @@
-//! The words that create the other records of the module: `pin.create`, `crate-source.create` and `crate-owner.create`.
+//! The words that create the other records of the module: `asset.create`, `pin.create`, `crate-source.create` and `crate-owner.create`.
 //!
 //! Each word runs the rules of its record before the host sees the row; the host does the rest (key, seat, ceiling, owner). A crate source is
 //! unique per crate name: the word reads the crate sources the principal already owns and refuses a second repository for the same name.
@@ -7,7 +7,7 @@
 
 use fs_core_objects_host::{Created, ModuleKey, ObjectHost, RecordRow};
 use fs_door_client::WriteGrant;
-use fs_module_repositories_rules::{CrateSources, PinTarget, check_owner};
+use fs_module_repositories_rules::{CrateSources, Digest, PinTarget, check_owner};
 
 use crate::CreateFault;
 
@@ -19,6 +19,25 @@ fn text<'a>(given: &'a [(String, String)], name: &str) -> Option<&'a str> {
         .iter()
         .find(|(field, _)| field == name)
         .map(|(_, value)| value.as_str())
+}
+
+/// Creates a release-asset record: the digest is `sha256:` and 64 lowercase hex digits.
+///
+/// # Errors
+/// `digest-form`, and every refusal of the host's `module_create`.
+pub async fn create_asset(
+    host: &ObjectHost,
+    key: &ModuleKey,
+    given: &[(String, String)],
+    grant: &WriteGrant<'_>,
+    now: i64,
+) -> Result<Created, CreateFault> {
+    if let Some(digest) = text(given, "digest") {
+        Digest::parse(digest).map_err(CreateFault::Rule)?;
+    }
+    host.module_create("ReleaseAsset", key, given, grant, now)
+        .await
+        .map_err(CreateFault::Host)
 }
 
 /// Creates a pin record: the target is a commit OR a version, never both, never neither.
