@@ -3,3 +3,4 @@
 ## 0.1.0
 1. First version: the name of the module and the rows that the sheet registers in the object host.
 2. The word `release.create` (`create_release`): a machine seat or a run creates a release in the state draft; the rules check the version, the tag commit and the first state, the host does the rest.
+3. The word `release.advance` (`advance_release`): a machine seat or a run moves a release one state forward; the state is read back from the host, the move must be the very next state, and a trait `TagGate` is asked before `published`. The sheet kind `releases` holds the read set so the module can read its state back.

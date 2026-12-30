@@ -13,13 +13,13 @@ include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE-*"]
 
 [dependencies]
 fs-core-objects-host = { version = "0.11.0", registry = "freesynergy" }
+fs-core-value = { version = "0.4.0", registry = "freesynergy" }
 fs-door-client = { version = "0.1.0", registry = "freesynergy" }
 fs-module-repositories-rules = { path = "../fs-module-repositories-rules", version = "0.1.0" }
 
 [dev-dependencies]
 fs-core-objects-kit = { version = "0.11.0", registry = "freesynergy" }
 fs-connection-local-contract = { version = "0.1.0", registry = "freesynergy" }
-fs-core-value = { version = "0.4.0", registry = "freesynergy" }
 tokio = { version = "1", features = ["rt", "macros"] }
 
 [lints.rust]
