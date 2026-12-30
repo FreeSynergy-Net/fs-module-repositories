@@ -71,6 +71,7 @@ pub fn facts_of(observed: Observed) -> BTreeSet<String> {
         (observed.tag_asked, TAG_ASKED),
     ]
     .into_iter()
-    .filter_map(|(holds, name)| holds.then(|| name.to_owned()))
+    .filter(|(holds, _)| *holds)
+    .map(|(_, name)| name.to_owned())
     .collect()
 }
