@@ -7,10 +7,8 @@ use std::path::{Path, PathBuf};
 
 use fs_connection_local_contract::Acting;
 use fs_core_objects_kit::{Rig, call, me};
-use fs_module_decision_review::{Classifier, Order, Row, RowScope, Rule, Scope, Verdict, seeds};
-use fs_module_repositories_natives::{
-    DecisionGate, Observed, advance_release, create_release, facts_of,
-};
+use fs_module_decision_review::{Order, Row, RowScope, Verdict};
+use fs_module_repositories_natives::{DecisionGate, Observed, advance_release, create_release};
 use fs_module_repositories_rules::ReleaseState;
 
 const NOW: i64 = 1_794_823_200_000;
@@ -29,22 +27,7 @@ fn gate(open: bool) -> DecisionGate {
     } else {
         Vec::new()
     };
-    DecisionGate {
-        table: seeds(),
-        rules: vec![Rule {
-            name: "tag".to_owned(),
-            scope: Scope::Tag,
-            when: "tag-asked".to_owned(),
-            gives: "normal".to_owned(),
-        }],
-        rows,
-        facts: facts_of(Observed {
-            tag_asked: true,
-            ..Observed::default()
-        }),
-        classifier: Classifier::InForce,
-        open_musts: 0,
-    }
+    DecisionGate::new(COMMIT, rows, Observed::default()).expect("the commit is an id")
 }
 
 fn dir(name: &str) -> PathBuf {
