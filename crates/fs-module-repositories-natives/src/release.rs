@@ -33,7 +33,7 @@ impl CreateFault {
     }
 }
 
-/// Creates a release record of the sheet kind `Release` from `given` (field name, text), in the state `draft`: the state may be left out
+/// Creates a release record of the sheet kind `Release` from `given` (field name as the host spells it - lower case words joined by `-`, e.g. `tag-commit` - and text), in the state `draft`: the state may be left out
 /// or be `draft`; any other state is refused, because a release only moves forward by `advance`.
 ///
 /// # Errors
@@ -49,7 +49,7 @@ pub async fn create_release(
     for (name, value) in given {
         match name.as_str() {
             "version" => check_version(value).map_err(CreateFault::Rule)?,
-            "tagCommit" => check_commit(value).map_err(CreateFault::Rule)?,
+            "tag-commit" => check_commit(value).map_err(CreateFault::Rule)?,
             "state" if value != "draft" => {
                 return Err(CreateFault::Rule(Refusal::StateSkipped));
             }

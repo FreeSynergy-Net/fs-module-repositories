@@ -20,16 +20,38 @@ fn standins_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/base_standins")
 }
 
-fn row(version: &str, commit: &str, state: Option<&str>) -> Vec<(String, String)> {
+fn row(
+    repository: &str,
+    version: &str,
+    commit: &str,
+    state: Option<&str>,
+) -> Vec<(String, String)> {
     let mut given = vec![
         ("version".to_owned(), version.to_owned()),
         ("tag".to_owned(), format!("v{version}")),
-        ("tagCommit".to_owned(), commit.to_owned()),
+        ("tag-commit".to_owned(), commit.to_owned()),
+        ("repository".to_owned(), repository.to_owned()),
     ];
     if let Some(state) = state {
         given.push(("state".to_owned(), state.to_owned()));
     }
     given
+}
+
+/// A stand-in repository record owned by person 8, the principal of the machine seats of the kit; its id as the text of a reference.
+async fn repository(rig: &Rig) -> String {
+    let owner = me(8);
+    rig.host
+        .create(
+            "Repository",
+            &[("title".to_owned(), "fs-module-repositories".to_owned())],
+            &owner.write().expect("writes open"),
+            NOW,
+        )
+        .await
+        .expect("the stand-in repository is created")
+        .id
+        .to_string()
 }
 
 async fn rig() -> Rig {
@@ -41,11 +63,12 @@ async fn rig() -> Rig {
 #[tokio::test]
 async fn a_machine_seat_creates_a_draft_release() {
     let rig = rig().await;
+    let repo = repository(&rig).await;
     let seat = call(3, Acting::Machine, None, true);
     let made = create_release(
         &rig.host,
         &rig.key,
-        &row("0.1.0", COMMIT, None),
+        &row(&repo, "0.1.0", COMMIT, None),
         &seat.write().expect("writes open"),
         NOW,
     )
@@ -56,24 +79,40 @@ async fn a_machine_seat_creates_a_draft_release() {
 #[tokio::test]
 async fn a_bad_version_or_commit_is_refused_by_the_rules() {
     let rig = rig().await;
+    let repo = repository(&rig).await;
     let seat = call(3, Acting::Machine, None, true);
     let grant = seat.write().expect("writes open");
-    let version = create_release(&rig.host, &rig.key, &row("1.0", COMMIT, None), &grant, NOW).await;
+    let version = create_release(
+        &rig.host,
+        &rig.key,
+        &row(&repo, "1.0", COMMIT, None),
+        &grant,
+        NOW,
+    )
+    .await;
     assert_eq!(version.unwrap_err().code(), "version-form");
-    let commit = create_release(&rig.host, &rig.key, &row("1.0.0", "abc", None), &grant, NOW).await;
+    let commit = create_release(
+        &rig.host,
+        &rig.key,
+        &row(&repo, "1.0.0", "abc", None),
+        &grant,
+        NOW,
+    )
+    .await;
     assert_eq!(commit.unwrap_err().code(), "commit-form");
 }
 
 #[tokio::test]
 async fn a_release_is_created_in_the_draft_state_only() {
     let rig = rig().await;
+    let repo = repository(&rig).await;
     let seat = call(3, Acting::Machine, None, true);
     let grant = seat.write().expect("writes open");
     for state in ["signed", "published", "yanked"] {
         let made = create_release(
             &rig.host,
             &rig.key,
-            &row("1.0.0", COMMIT, Some(state)),
+            &row(&repo, "1.0.0", COMMIT, Some(state)),
             &grant,
             NOW,
         )
@@ -83,7 +122,7 @@ async fn a_release_is_created_in_the_draft_state_only() {
     let draft = create_release(
         &rig.host,
         &rig.key,
-        &row("1.0.0", COMMIT, Some("draft")),
+        &row(&repo, "1.0.0", COMMIT, Some("draft")),
         &grant,
         NOW,
     )
@@ -94,11 +133,12 @@ async fn a_release_is_created_in_the_draft_state_only() {
 #[tokio::test]
 async fn a_persons_own_hand_and_an_ai_are_refused_by_the_host() {
     let rig = rig().await;
+    let repo = repository(&rig).await;
     let own = me(1);
     let by_hand = create_release(
         &rig.host,
         &rig.key,
-        &row("2.0.0", COMMIT, None),
+        &row(&repo, "2.0.0", COMMIT, None),
         &own.write().expect("writes open"),
         NOW,
     )
@@ -108,7 +148,7 @@ async fn a_persons_own_hand_and_an_ai_are_refused_by_the_host() {
     let by_ai = create_release(
         &rig.host,
         &rig.key,
-        &row("2.0.0", COMMIT, None),
+        &row(&repo, "2.0.0", COMMIT, None),
         &ai.write().expect("writes open"),
         NOW,
     )
