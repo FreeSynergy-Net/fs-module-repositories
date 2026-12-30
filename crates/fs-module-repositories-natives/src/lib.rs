@@ -11,7 +11,7 @@ mod records;
 mod release;
 
 pub use advance::{TagGate, advance_release};
-pub use records::{create_crate_owner, create_crate_source, create_pin};
+pub use records::{create_asset, create_crate_owner, create_crate_source, create_pin};
 pub use release::{CreateFault, create_release};
 
 /// The name of the module: the prefix of its kinds in the host and the key of its sheet.

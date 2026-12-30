@@ -45,7 +45,7 @@ label = "repositories.asset"
 ai_access = "read"
 sets = []
 field = [
-  { name = "release", basic = "reference", target = "Release", required = true, read_only = true, label = "repositories.asset.release" },
+  { name = "release", basic = "reference", target = "Release", required = true, label = "repositories.asset.release" },
   { name = "name", basic = "text", required = true, label = "repositories.asset.name" },
   { name = "mediaType", basic = "reference", target = "MediaType", required = true, label = "repositories.asset.media-type" },
   { name = "size", basic = "integer", required = true, label = "repositories.asset.size" },
