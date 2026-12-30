@@ -7,7 +7,7 @@
 
 use fs_core_objects_host::{Created, ModuleKey, ObjectHost, RecordRow};
 use fs_door_client::WriteGrant;
-use fs_module_repositories_rules::{CrateSources, PinTarget, Refusal, check_owner};
+use fs_module_repositories_rules::{CrateSources, PinTarget, check_owner};
 
 use crate::CreateFault;
 
