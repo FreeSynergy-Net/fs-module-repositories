@@ -105,6 +105,10 @@ async fn a_bad_version_or_commit_is_refused_by_the_rules() {
     wrong_tag.push(("tag".to_owned(), "v1.0.1".to_owned()));
     let tag = create_release(&rig.host, &rig.key, &wrong_tag, &grant, NOW).await;
     assert_eq!(tag.unwrap_err().code(), "tag-form");
+    let mut no_version = row(&repo, "1.0.0", COMMIT, None);
+    no_version.retain(|(name, _)| name != "version");
+    let bare = create_release(&rig.host, &rig.key, &no_version, &grant, NOW).await;
+    assert_eq!(bare.unwrap_err().code(), "tag-form");
 }
 
 #[tokio::test]

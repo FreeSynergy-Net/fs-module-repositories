@@ -63,7 +63,9 @@ pub async fn create_release(
             .find(|(field, _)| field == name)
             .map(|(_, value)| value.as_str())
     };
-    if let (Some(tag), Some(version)) = (field("tag"), field("version")) {
+    if let Some(tag) = field("tag") {
+        // A tag without the version it names is refused here, not left to the host.
+        let version = field("version").ok_or(CreateFault::Rule(Refusal::TagForm))?;
         check_tag(tag, version).map_err(CreateFault::Rule)?;
     }
     if !row.iter().any(|(name, _)| name == "state") {

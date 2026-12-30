@@ -6,6 +6,9 @@
 //! verdict and no class of its own: it asks `decide` and says yes only to `Outcome::Landable`; every other answer (missing rows, a refusal, an
 //! open must, a bad head) is a no. A gate answers for its own commit only.
 //!
+//! Known limit (card in CHECKLIST.md, before a real tag): the open musts are fixed at 0 and the switch at `NotYet` inside the gate, so it never
+//! sees an open condition of kind must; it must read them from the decisions module before the first real tag.
+//!
 //! Pattern: Facade over the Decision operator of the decisions module (the one gate of this module; no caller passes another).
 
 use std::collections::BTreeSet;

@@ -232,6 +232,8 @@ fn a_tag_is_lockstep_or_per_crate_and_names_the_version_of_the_release() {
         "-v0.1.0",
         "Fs-v0.1.0",
         "x/y-v0.1.0",
+        "a--v0.1.0",
+        "a_-v0.1.0",
     ] {
         assert_eq!(
             check_tag(bad, "0.1.0").unwrap_err().code(),
