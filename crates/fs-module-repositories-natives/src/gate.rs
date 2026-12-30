@@ -4,13 +4,11 @@
 //! table come from the decisions module's objects; this gate keeps no verdict and no class of its own: it asks `decide` for the scope `Tag` and
 //! says yes only to `Outcome::Landable`; every other answer (missing rows, a refusal, an open must, a bad head) is a no.
 //!
-//! Pattern: Strategy (the [`TagGate`] of this module) over the Decision operator of the decisions module.
+//! Pattern: Facade over the Decision operator of the decisions module (the one gate of this module; no caller passes another).
 
 use std::collections::BTreeSet;
 
 use fs_module_decision_review::{Ask, ClassTable, Classifier, Outcome, Row, Rule, Scope, decide};
-
-use crate::TagGate;
 
 /// What the decision for one tag needs.
 pub struct DecisionGate {
@@ -28,15 +26,31 @@ pub struct DecisionGate {
     pub open_musts: u32,
 }
 
-impl TagGate for DecisionGate {
-    fn may_publish(&self, _repository: &str, tag_commit: &str) -> bool {
+impl DecisionGate {
+    /// What the decision says for `head` in `scope` (Land: may the head land; Tag: may the release be published).
+    #[must_use]
+    pub fn outcome(&self, head: &str, scope: Scope) -> Outcome {
         let ask = Ask {
-            head: tag_commit,
-            scope: Scope::Tag,
+            head,
+            scope,
             facts: &self.facts,
             classifier: self.classifier,
             open_musts: self.open_musts,
         };
-        decide(&self.table, &self.rules, &ask, &self.rows).outcome == Outcome::Landable
+        decide(&self.table, &self.rules, &ask, &self.rows).outcome
+    }
+
+    /// The land word: whether the exact head may land. The answer is a fact for the caller; nothing is written here.
+    #[must_use]
+    pub fn may_land(&self, head: &str) -> bool {
+        self.outcome(head, Scope::Land) == Outcome::Landable
+    }
+}
+
+impl DecisionGate {
+    /// Whether the release at `tag_commit` may become `published`.
+    #[must_use]
+    pub fn may_publish(&self, tag_commit: &str) -> bool {
+        self.outcome(tag_commit, Scope::Tag) == Outcome::Landable
     }
 }

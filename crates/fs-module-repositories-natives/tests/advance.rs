@@ -7,17 +7,43 @@ use std::path::{Path, PathBuf};
 
 use fs_connection_local_contract::Acting;
 use fs_core_objects_kit::{Rig, call, me};
-use fs_module_repositories_natives::{TagGate, advance_release, create_release};
+use fs_module_decision_review::{Classifier, Order, Row, RowScope, Rule, Scope, Verdict, seeds};
+use fs_module_repositories_natives::{
+    DecisionGate, Observed, advance_release, create_release, facts_of,
+};
 use fs_module_repositories_rules::ReleaseState;
 
 const NOW: i64 = 1_794_823_200_000;
 const COMMIT: &str = "0123456789abcdef0123456789abcdef01234567";
 
-struct Gate(bool);
-
-impl TagGate for Gate {
-    fn may_publish(&self, _repository: &str, _tag_commit: &str) -> bool {
-        self.0
+/// The decision gate of a rig row: the release is tagged when the decisions module has a yes row of the scope tag on the commit.
+fn gate(open: bool) -> DecisionGate {
+    let rows = if open {
+        vec![Row {
+            head: COMMIT.to_owned(),
+            scope: RowScope::Tag,
+            advisor: "a1".to_owned(),
+            verdict: Verdict::Yes,
+            order: Order::Single,
+        }]
+    } else {
+        Vec::new()
+    };
+    DecisionGate {
+        table: seeds(),
+        rules: vec![Rule {
+            name: "tag".to_owned(),
+            scope: Scope::Tag,
+            when: "tag-asked".to_owned(),
+            gives: "normal".to_owned(),
+        }],
+        rows,
+        facts: facts_of(Observed {
+            tag_asked: true,
+            ..Observed::default()
+        }),
+        classifier: Classifier::InForce,
+        open_musts: 0,
     }
 }
 
@@ -71,7 +97,7 @@ async fn a_release_moves_one_state_forward_at_a_time() {
     let (rig, id) = rig_with_draft().await;
     let seat = call(3, Acting::Machine, None, true);
     let grant = seat.write().expect("writes open");
-    let open = Gate(true);
+    let open = gate(true);
     let skipped = advance_release(
         &rig.host,
         &rig.key,
@@ -134,7 +160,7 @@ async fn a_closed_gate_keeps_a_signed_release_from_being_published() {
     let (rig, id) = rig_with_draft().await;
     let seat = call(3, Acting::Machine, None, true);
     let grant = seat.write().expect("writes open");
-    let closed = Gate(false);
+    let closed = gate(false);
     advance_release(
         &rig.host,
         &rig.key,
@@ -162,7 +188,7 @@ async fn a_closed_gate_keeps_a_signed_release_from_being_published() {
         &rig.key,
         id,
         ReleaseState::Published,
-        &Gate(true),
+        &gate(true),
         &grant,
         NOW + 3,
     )
@@ -179,7 +205,7 @@ async fn a_persons_own_hand_and_an_ai_cannot_advance() {
         &rig.key,
         id,
         ReleaseState::Signed,
-        &Gate(true),
+        &gate(true),
         &own.write().expect("writes open"),
         NOW + 1,
     )
@@ -191,7 +217,7 @@ async fn a_persons_own_hand_and_an_ai_cannot_advance() {
         &rig.key,
         id,
         ReleaseState::Signed,
-        &Gate(true),
+        &gate(true),
         &ai.write().expect("writes open"),
         NOW + 2,
     )
