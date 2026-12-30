@@ -43,4 +43,4 @@ fs-core-objects-text = { git = "https://github.com/FreeSynergy-Net/fs-core-objec
 fs-core-objects-content-disk = { git = "https://github.com/FreeSynergy-Net/fs-core-objects", rev = "60ff53515cc961c8c46f6e1509fbf3a83ad20735" }
 fs-connection-local-serve = { git = "https://github.com/FreeSynergy-Net/fs-core-objects", rev = "60ff53515cc961c8c46f6e1509fbf3a83ad20735" }
 fs-format-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-core-objects", rev = "60ff53515cc961c8c46f6e1509fbf3a83ad20735" }
-fs-module-decision-review = { git = "https://github.com/FreeSynergy-Net/fs-module-decisions", rev = "c8b31458f1a587ae7a8c637500a55a7f0021f118" }
+fs-module-decision-review = { git = "https://github.com/FreeSynergy-Net/fs-module-decisions", rev = "ae09a60ab57058dd76070d3fcf6d32b1c9ce9af8" }

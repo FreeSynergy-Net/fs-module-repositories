@@ -11,6 +11,9 @@ use std::collections::BTreeSet;
 use fs_module_decision_review::{Ask, ClassTable, Classifier, Outcome, Row, Rule, Scope, decide};
 
 /// What the decision for one tag needs.
+///
+/// Two rules for whoever fills it: the `rows` are only the rows of the ASKED repository (a malformed head in any row answers `BadHead` for the
+/// whole decision), and the `facts` are computed by this module from the head's diff and the guard lists, never taken from the lander.
 pub struct DecisionGate {
     /// The classes.
     pub table: ClassTable,
