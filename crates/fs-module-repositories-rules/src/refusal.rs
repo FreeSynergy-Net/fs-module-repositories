@@ -26,6 +26,10 @@ pub enum Refusal {
     CrateSourceTaken,
     /// A pinned crate owner does not name its repository.
     OwnerNeedsRepository,
+    /// The release asked for does not exist for this principal, or its state is not a state of the line.
+    ReleaseMissing,
+    /// The tag gate refused to publish the release.
+    GateClosed,
 }
 
 impl Refusal {
@@ -43,6 +47,8 @@ impl Refusal {
             Self::CommitForm => "commit-form",
             Self::CrateSourceTaken => "crate-source-taken",
             Self::OwnerNeedsRepository => "owner-needs-repository",
+            Self::ReleaseMissing => "release-missing",
+            Self::GateClosed => "release-gate-closed",
         }
     }
 }

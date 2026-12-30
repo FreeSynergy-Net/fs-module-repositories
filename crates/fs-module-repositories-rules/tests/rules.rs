@@ -207,6 +207,8 @@ fn refusal_codes_are_distinct() {
         Refusal::CommitForm,
         Refusal::CrateSourceTaken,
         Refusal::OwnerNeedsRepository,
+        Refusal::ReleaseMissing,
+        Refusal::GateClosed,
     ];
     let mut codes: Vec<_> = all.iter().map(|refusal| refusal.code()).collect();
     codes.sort_unstable();
