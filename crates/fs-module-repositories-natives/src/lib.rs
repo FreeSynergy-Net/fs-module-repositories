@@ -7,10 +7,14 @@
 #![warn(clippy::pedantic)]
 
 mod advance;
+mod facts;
 mod records;
 mod release;
 
 pub use advance::{TagGate, advance_release};
+pub use facts::{
+    FROZEN, NEW_REPOSITORY, ONLY_CHECKLIST, Observed, SECURITY_LISTED, TAG_ASKED, facts_of,
+};
 pub use records::{create_asset, create_crate_owner, create_crate_source, create_pin};
 pub use release::{CreateFault, create_release};
 
