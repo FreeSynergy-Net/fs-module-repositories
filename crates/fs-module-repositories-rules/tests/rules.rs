@@ -209,6 +209,7 @@ fn refusal_codes_are_distinct() {
         Refusal::OwnerNeedsRepository,
         Refusal::ReleaseMissing,
         Refusal::GateClosed,
+        Refusal::FlagForm,
     ];
     let mut codes: Vec<_> = all.iter().map(|refusal| refusal.code()).collect();
     codes.sort_unstable();

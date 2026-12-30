@@ -1,7 +1,7 @@
 //! `fs-module-repositories-natives`: the words of the repositories module that write its records through the object host. The kinds,
 //! fields and texts are data in `sheet/commands.toml`; the checks are in `fs-module-repositories-rules`.
 //!
-//! Pattern: Capability (the module key of the host) over the rules crate; first head: the module name only, the words follow.
+//! Pattern: Capability (the module key of the host) over the rules crate; one word per file (release, advance, records).
 
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]

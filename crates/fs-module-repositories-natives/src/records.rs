@@ -7,7 +7,7 @@
 
 use fs_core_objects_host::{Created, ModuleKey, ObjectHost, RecordRow};
 use fs_door_client::WriteGrant;
-use fs_module_repositories_rules::{CrateSources, Digest, PinTarget, check_owner};
+use fs_module_repositories_rules::{CrateSources, Digest, PinTarget, Refusal, check_owner};
 
 use crate::CreateFault;
 
@@ -19,6 +19,15 @@ fn text<'a>(given: &'a [(String, String)], name: &str) -> Option<&'a str> {
         .iter()
         .find(|(field, _)| field == name)
         .map(|(_, value)| value.as_str())
+}
+
+/// The flag a row gives, spelled as the host reads it: `true` or `1`, `false` or `0`; a missing flag is false, any other text is refused.
+fn flag(given: &[(String, String)], name: &str) -> Result<bool, CreateFault> {
+    match text(given, name) {
+        None | Some("false" | "0") => Ok(false),
+        Some("true" | "1") => Ok(true),
+        Some(_) => Err(CreateFault::Rule(Refusal::FlagForm)),
+    }
 }
 
 /// Creates a release-asset record: the digest is `sha256:` and 64 lowercase hex digits.
@@ -61,7 +70,7 @@ pub async fn create_pin(
 /// Creates a crate-owner record: a pinned owner names its repository.
 ///
 /// # Errors
-/// `owner-needs-repository`, and every refusal of the host's `module_create`.
+/// `owner-needs-repository`, `flag-form` (the flag is none of `true`, `1`, `false`, `0`), and every refusal of the host's `module_create`.
 pub async fn create_crate_owner(
     host: &ObjectHost,
     key: &ModuleKey,
@@ -69,7 +78,7 @@ pub async fn create_crate_owner(
     grant: &WriteGrant<'_>,
     now: i64,
 ) -> Result<Created, CreateFault> {
-    let pinned = text(given, "pinned").is_some_and(|flag| flag == "true");
+    let pinned = flag(given, "pinned")?;
     let repository = text(given, "repository").filter(|id| !id.is_empty());
     check_owner(pinned, repository).map_err(CreateFault::Rule)?;
     host.module_create("CrateOwner", key, given, grant, now)

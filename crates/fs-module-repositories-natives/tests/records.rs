@@ -78,6 +78,12 @@ async fn a_pinned_owner_names_its_repository() {
     let bare = vec![pair("crate", "fs-core-value"), pair("pinned", "true")];
     let refused = create_crate_owner(&rig.host, &rig.key, &bare, &grant, NOW).await;
     assert_eq!(refused.unwrap_err().code(), "owner-needs-repository");
+    let one = vec![pair("crate", "fs-core-value"), pair("pinned", "1")];
+    let refused = create_crate_owner(&rig.host, &rig.key, &one, &grant, NOW).await;
+    assert_eq!(refused.unwrap_err().code(), "owner-needs-repository");
+    let odd = vec![pair("crate", "fs-core-value"), pair("pinned", "yes")];
+    let refused = create_crate_owner(&rig.host, &rig.key, &odd, &grant, NOW).await;
+    assert_eq!(refused.unwrap_err().code(), "flag-form");
     let named = vec![
         pair("crate", "fs-core-value"),
         pair("pinned", "true"),

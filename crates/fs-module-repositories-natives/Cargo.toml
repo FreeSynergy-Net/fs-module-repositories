@@ -1,7 +1,7 @@
 [package]
 name = "fs-module-repositories-natives"
-description = "FreeSynergy repositories module natives: the words that write the release, pin, crate-source and crate-owner records through the object host, over the rules crate (first head: the sheet loads in the host)"
-version = "0.1.0"
+description = "FreeSynergy repositories module natives: the words that write the release, pin, crate-source and crate-owner records through the object host, over the rules crate"
+version.workspace = true
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"

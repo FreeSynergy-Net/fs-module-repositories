@@ -30,6 +30,8 @@ pub enum Refusal {
     ReleaseMissing,
     /// The tag gate refused to publish the release.
     GateClosed,
+    /// A flag is none of `true`, `1`, `false`, `0`.
+    FlagForm,
 }
 
 impl Refusal {
@@ -49,6 +51,7 @@ impl Refusal {
             Self::OwnerNeedsRepository => "owner-needs-repository",
             Self::ReleaseMissing => "release-missing",
             Self::GateClosed => "release-gate-closed",
+            Self::FlagForm => "flag-form",
         }
     }
 }
