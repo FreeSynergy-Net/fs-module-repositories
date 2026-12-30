@@ -8,7 +8,7 @@
 
 use fs_core_objects_host::{Created, ModuleKey, ObjectHost, Refusal as HostRefusal};
 use fs_door_client::WriteGrant;
-use fs_module_repositories_rules::{Refusal, check_commit, check_version};
+use fs_module_repositories_rules::{Refusal, check_commit, check_tag, check_version};
 
 /// The kind of the release records in the sheet.
 const KIND: &str = "Release";
@@ -37,7 +37,7 @@ impl CreateFault {
 /// or be `draft`; any other state is refused, because a release only moves forward by `advance`.
 ///
 /// # Errors
-/// `version-form`, `commit-form` and `release-state-skipped` from the rules, and every refusal of the host's `module_create`.
+/// `version-form`, `commit-form`, `tag-form` (the tag is `vX.Y.Z` or `<crate>-vX.Y.Z` and names the version) and `release-state-skipped` from the rules, and every refusal of the host's `module_create`.
 pub async fn create_release(
     host: &ObjectHost,
     key: &ModuleKey,
@@ -56,6 +56,15 @@ pub async fn create_release(
             _ => {}
         }
         row.push((name.clone(), value.clone()));
+    }
+    let field = |name: &str| {
+        given
+            .iter()
+            .find(|(field, _)| field == name)
+            .map(|(_, value)| value.as_str())
+    };
+    if let (Some(tag), Some(version)) = (field("tag"), field("version")) {
+        check_tag(tag, version).map_err(CreateFault::Rule)?;
     }
     if !row.iter().any(|(name, _)| name == "state") {
         row.push(("state".to_owned(), "draft".to_owned()));

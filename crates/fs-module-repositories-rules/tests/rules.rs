@@ -210,9 +210,34 @@ fn refusal_codes_are_distinct() {
         Refusal::ReleaseMissing,
         Refusal::GateClosed,
         Refusal::FlagForm,
+        Refusal::TagForm,
     ];
     let mut codes: Vec<_> = all.iter().map(|refusal| refusal.code()).collect();
     codes.sort_unstable();
     codes.dedup();
     assert_eq!(codes.len(), all.len());
+}
+
+#[test]
+fn a_tag_is_lockstep_or_per_crate_and_names_the_version_of_the_release() {
+    use fs_module_repositories_rules::check_tag;
+    assert!(check_tag("v0.1.0", "0.1.0").is_ok());
+    assert!(check_tag("fs-core-value-v0.4.0", "0.4.0").is_ok());
+    for bad in [
+        "0.1.0",
+        "v0.1",
+        "v01.0.0",
+        "v0.1.0-rc1",
+        "refs/tags/v0.1.0",
+        "-v0.1.0",
+        "Fs-v0.1.0",
+        "x/y-v0.1.0",
+    ] {
+        assert_eq!(
+            check_tag(bad, "0.1.0").unwrap_err().code(),
+            "tag-form",
+            "{bad}"
+        );
+    }
+    assert_eq!(check_tag("v0.1.1", "0.1.0").unwrap_err().code(), "tag-form");
 }

@@ -32,6 +32,8 @@ pub enum Refusal {
     GateClosed,
     /// A flag is none of `true`, `1`, `false`, `0`.
     FlagForm,
+    /// A tag is not `vX.Y.Z` or `<crate>-vX.Y.Z`, or it names another version than the release.
+    TagForm,
 }
 
 impl Refusal {
@@ -52,6 +54,7 @@ impl Refusal {
             Self::ReleaseMissing => "release-missing",
             Self::GateClosed => "release-gate-closed",
             Self::FlagForm => "flag-form",
+            Self::TagForm => "tag-form",
         }
     }
 }

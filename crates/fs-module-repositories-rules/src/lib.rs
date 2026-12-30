@@ -12,6 +12,7 @@ mod pin;
 mod refusal;
 mod source;
 mod state;
+mod tag;
 mod version;
 
 pub use digest::{Digest, check_commit};
@@ -20,4 +21,5 @@ pub use pin::PinTarget;
 pub use refusal::Refusal;
 pub use source::CrateSources;
 pub use state::ReleaseState;
+pub use tag::check_tag;
 pub use version::check_version;
