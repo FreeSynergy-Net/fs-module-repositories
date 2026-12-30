@@ -14,6 +14,7 @@ include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE-*"]
 [dependencies]
 fs-core-objects-host = { version = "0.11.0", registry = "freesynergy" }
 fs-core-value = { version = "0.4.0", registry = "freesynergy" }
+fs-module-decision-review = { version = "0.0.2", registry = "freesynergy" }
 fs-door-client = { version = "0.1.0", registry = "freesynergy" }
 fs-module-repositories-rules = { path = "../fs-module-repositories-rules", version = "0.1.0" }
 

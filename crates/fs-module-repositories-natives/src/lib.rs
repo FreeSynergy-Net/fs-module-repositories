@@ -8,6 +8,7 @@
 
 mod advance;
 mod facts;
+mod gate;
 mod records;
 mod release;
 
@@ -16,6 +17,7 @@ pub use facts::{
     CODE, FROZEN, LOOSENS_TEST, ONLY_CHECKLIST, ONLY_DOCS, ONLY_FORMAT, ONLY_PINS, Observed,
     SECURITY_LISTED, TAG_ASKED, TOUCHES_GATE, facts_of,
 };
+pub use gate::DecisionGate;
 pub use records::{create_asset, create_crate_owner, create_crate_source, create_pin};
 pub use release::{CreateFault, create_release};
 
